@@ -1,0 +1,249 @@
+/* ==========================================================================
+   CPSU HRIS - phone layout (< 768px)
+   Loaded after theme.css. On phones the sidebar is replaced by an app-style
+   bottom tab bar + "More" sheet (partials/mobile-nav). Tablets and desktops
+   keep the sidebar exactly as before: every rule here sits in the phone query.
+   ========================================================================== */
+
+:root {
+    --bnav-h: 64px;
+    --bnav-safe: env(safe-area-inset-bottom, 0px);
+    --bnav-ease: cubic-bezier(.2, .8, .2, 1);
+    --bnav-spring: cubic-bezier(.34, 1.4, .64, 1);
+}
+
+/* Hidden everywhere except phones. */
+.bnav, .bsheet, .mbrand { display: none; }
+
+@media (max-width: 767.98px) {
+
+    /* ---------- Sidebar out, full-width page ---------- */
+    .bnav-on .main-sidebar.sb,
+    .bnav-on .sidebar-overlay,
+    .bnav-on #sidebar-overlay { display: none !important; }
+
+    .bnav-on.sb-layout .content-wrapper,
+    .bnav-on.sb-layout .main-footer,
+    .bnav-on.sb-layout .main-header {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+    /* clip (not hidden) so the window stays the scroller */
+    body.bnav-on, .bnav-on .wrapper { max-width: 100%; overflow-x: clip; }
+
+    .bnav-on .content-wrapper {
+        padding-top: 12px !important;
+        padding-bottom: calc(var(--bnav-h) + var(--bnav-safe) + 16px) !important;
+        min-height: 100vh !important;
+    }
+    .bnav-on .content-wrapper > .content { padding-left: 10px; padding-right: 10px; }
+    .bnav-on .content-wrapper .container-fluid { padding-left: 0; padding-right: 0; }
+    .bnav-on .main-footer { display: none !important; }
+
+    /* ---------- Top bar: brand left, actions right ---------- */
+    .bnav-on .main-header.navbar { padding: 0 6px 0 12px; min-height: 56px; }
+    .bnav-on .mbrand {
+        display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+        color: var(--cpsu-ink-900); font-weight: 700; font-size: 16px; letter-spacing: -.01em;
+        text-decoration: none;
+    }
+    .bnav-on .mbrand img { width: 30px; height: 30px; flex: 0 0 30px; }
+    .bnav-on .mbrand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bnav-on .mbrand b { color: var(--cpsu-green-700); font-weight: 700; }
+    .bnav-on .main-header .navbar-nav > .nav-item > .nav-link { padding-left: .6rem; padding-right: .6rem; }
+
+    /* Navbar dropdowns (notifications, applications) as a full-width card. */
+    .bnav-on .main-header .dropdown-menu,
+    .bnav-on .nav-item.dropdown .dropdown-menu.notifications {
+        position: fixed !important;
+        top: 60px !important; left: 8px !important; right: 8px !important;
+        width: auto !important; max-width: none !important; min-width: 0 !important;
+        max-height: calc(100vh - 60px - var(--bnav-h) - var(--bnav-safe) - 16px) !important;
+        overflow-y: auto !important;
+        transform: none !important;
+        border-radius: 16px;
+        animation: bnav-drop .22s var(--bnav-ease);
+    }
+    .bnav-on .main-header .dropdown-menu .dropdown-item { white-space: normal; }
+
+    /* ---------- Content that used to burst the screen ---------- */
+    .bnav-on .content img, .bnav-on .content video, .bnav-on .content canvas, .bnav-on .content iframe { max-width: 100%; }
+    /* Wide tables scroll sideways inside their card (wrapper added by partials/mobile-nav). */
+    .bnav-on .content .bnav-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .bnav-on .content .dataTables_wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .bnav-on .content .dataTables_wrapper .row { margin-left: 0; margin-right: 0; }
+    .bnav-on .content .dataTables_wrapper .row > [class*="col-"] { padding-left: 0; padding-right: 0; }
+    .bnav-on .content .dataTables_filter, .bnav-on .content .dataTables_length,
+    .bnav-on .content .dataTables_info, .bnav-on .content .dataTables_paginate { text-align: left !important; float: none !important; }
+    .bnav-on .content .dataTables_filter input { width: 100% !important; margin-left: 0 !important; }
+    .bnav-on .content .dataTables_filter label { width: 100%; }
+    .bnav-on .content .pagination { flex-wrap: wrap; }
+    .bnav-on .content .card { border-radius: 14px; }
+    .bnav-on .content .card-header { flex-wrap: wrap; gap: 6px; }
+    .bnav-on .content .card-header .card-tools { margin-left: auto; }
+    .bnav-on .content .card-body { padding: 14px; }
+    .bnav-on .content .nav-tabs, .bnav-on .content .nav-pills:not(.flex-column) {
+        flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .bnav-on .content .nav-tabs::-webkit-scrollbar, .bnav-on .content .nav-pills::-webkit-scrollbar { display: none; }
+    .bnav-on .content .nav-tabs .nav-link, .bnav-on .content .nav-pills .nav-link { white-space: nowrap; }
+    .bnav-on .content .btn-group { flex-wrap: wrap; }
+    .bnav-on .content input, .bnav-on .content select, .bnav-on .content textarea { max-width: 100%; }
+    .bnav-on .content .form-control, .bnav-on .content .custom-select { font-size: 16px; } /* stops iOS zoom on focus */
+    .bnav-on .content .select2-container { width: 100% !important; max-width: 100%; }
+    .bnav-on .content pre, .bnav-on .content code { white-space: pre-wrap; word-break: break-word; }
+
+    /* Modals: bottom sheets that fit the screen. */
+    .bnav-on .modal-dialog:not(.modal-dialog-centered) { margin: 8px; }
+    .bnav-on .modal-content { border-radius: 16px; }
+    .bnav-on .modal-footer { flex-wrap: wrap; gap: 6px; }
+
+    /* FullCalendar header on the dashboard. */
+    .bnav-on .fc .fc-toolbar { flex-wrap: wrap; gap: 6px; }
+    .bnav-on .fc .fc-toolbar-title { font-size: 1.05rem; }
+
+    /* SweetAlert / toastr above the tab bar. */
+    .bnav-on #toast-container.toast-bottom-right,
+    .bnav-on #toast-container.toast-bottom-full-width,
+    .bnav-on #toast-container.toast-bottom-left,
+    .bnav-on #toast-container.toast-bottom-center { bottom: calc(var(--bnav-h) + var(--bnav-safe) + 10px); }
+
+    /* The install popup (partials/pwa) sits above the tab bar too. */
+    .bnav-on .hrisi { bottom: calc(var(--bnav-h) + var(--bnav-safe) + 10px); }
+
+    /* Page enters with a short rise. */
+    .bnav-on .content-wrapper > .content { animation: bnav-page .38s var(--bnav-ease) both; }
+
+    /* ---------- Bottom tab bar ---------- */
+    .bnav {
+        display: block;
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 1035;
+        padding: 0 8px var(--bnav-safe);
+        background: rgba(255, 255, 255, .94);
+        -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+        border-top: 1px solid var(--cpsu-line);
+        box-shadow: 0 -8px 24px -12px rgba(16, 40, 28, .18);
+        transition: transform .28s var(--bnav-ease);
+    }
+    .bnav-track { position: relative; display: flex; height: var(--bnav-h); }
+    .bnav-item {
+        position: relative; z-index: 1;
+        flex: 1 1 0; min-width: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        color: var(--cpsu-ink-400) !important; text-decoration: none !important;
+        font-size: 11px; font-weight: 600; line-height: 1.1;
+        border: 0; background: none; padding: 0;
+        -webkit-tap-highlight-color: transparent;
+        transition: color .2s ease;
+    }
+    .bnav-ico {
+        position: relative;
+        display: flex; align-items: center; justify-content: center;
+        width: 56px; height: 30px; border-radius: 999px;
+        font-size: 18px;
+        transition: transform .3s var(--bnav-spring);
+    }
+    .bnav-label { max-width: 100%; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bnav-item.is-active { color: var(--cpsu-green-700) !important; }
+    .bnav-item.is-active .bnav-ico { transform: translateY(-1px); }
+    .bnav-item:active .bnav-ico { transform: scale(.88); }
+    .bnav-item:focus-visible { outline: none; }
+    .bnav-item:focus-visible .bnav-ico { box-shadow: 0 0 0 3px #9ad3b3; }
+    .bnav-dot {
+        position: absolute; top: 2px; right: 12px;
+        min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+        background: #dc3545; color: #fff; border: 2px solid #fff;
+        font-size: 9px; font-weight: 700; line-height: 12px; text-align: center;
+    }
+
+    /* Sliding highlight behind the active icon. */
+    .bnav-pill {
+        position: absolute; z-index: 0; top: 9px;
+        left: calc(100% / var(--n, 5) * var(--i, 0) + (100% / var(--n, 5) - 56px) / 2);
+        width: 56px; height: 30px; border-radius: 999px;
+        background: var(--cpsu-green-100);
+        transition: left .42s var(--bnav-spring), opacity .2s ease;
+    }
+    .bnav-pill.is-none { opacity: 0; }
+
+    /* Typing: the bar steps aside for the keyboard. */
+    .bnav-kb .bnav { transform: translateY(110%); }
+
+    /* ---------- "More" sheet ---------- */
+    .bsheet { display: block; position: fixed; inset: 0; z-index: 1040; visibility: hidden; }
+    .bsheet.is-open { visibility: visible; }
+    .bsheet-backdrop {
+        position: absolute; inset: 0;
+        background: rgba(11, 34, 23, .45);
+        -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+        opacity: 0; transition: opacity .28s ease;
+    }
+    .bsheet.is-open .bsheet-backdrop { opacity: 1; }
+    .bsheet-panel {
+        position: absolute; left: 0; right: 0; bottom: 0;
+        max-height: 86vh; overflow-y: auto; overscroll-behavior: contain;
+        padding: 8px 16px calc(16px + var(--bnav-safe));
+        border-radius: 22px 22px 0 0;
+        background: #fff;
+        box-shadow: 0 -18px 48px -12px rgba(5, 30, 18, .35);
+        transform: translateY(100%);
+        transition: transform .36s var(--bnav-ease);
+    }
+    .bsheet.is-open .bsheet-panel { transform: translateY(0); }
+    .bsheet-grip { width: 40px; height: 5px; margin: 2px auto 12px; border-radius: 999px; background: #d5dfd9; }
+
+    .bsheet-user {
+        display: flex; align-items: center; gap: 12px;
+        padding: 12px; border-radius: 16px;
+        background: linear-gradient(135deg, var(--cpsu-green-700) 0%, var(--cpsu-green-900) 100%);
+        color: #fff;
+    }
+    .bsheet-user img { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,.7); }
+    .bsheet-user-text { min-width: 0; }
+    .bsheet-user-name { display: block; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bsheet-user-role { display: block; font-size: 12.5px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .bsheet-title { margin: 18px 4px 10px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--cpsu-ink-400); }
+    .bsheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .bsheet-tile {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+        min-height: 84px; padding: 10px 6px; border-radius: 16px;
+        background: var(--cpsu-canvas); color: var(--cpsu-ink-900) !important; text-decoration: none !important;
+        font-size: 12.5px; font-weight: 600; text-align: center; line-height: 1.2;
+        transition: transform .15s ease, background-color .15s ease;
+        opacity: 0; transform: translateY(10px);
+    }
+    .bsheet-tile span:last-child { max-width: 100%; overflow-wrap: anywhere; }
+    .bsheet.is-open .bsheet-tile { animation: bnav-tile .34s var(--bnav-ease) forwards; animation-delay: calc(60ms + var(--d, 0) * 35ms); }
+    .bsheet-tile:active { transform: scale(.95); }
+    .bsheet-tile.is-active { background: var(--cpsu-green-100); color: var(--cpsu-green-800) !important; }
+    .bsheet-tile-ico {
+        width: 40px; height: 40px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        background: #fff; color: var(--cpsu-green-700); font-size: 17px;
+        box-shadow: var(--cpsu-shadow-sm);
+    }
+
+    .bsheet-list { margin-top: 16px; border-radius: 16px; background: var(--cpsu-canvas); overflow: hidden; }
+    .bsheet-row {
+        display: flex; align-items: center; gap: 12px; width: 100%;
+        padding: 14px 16px; border: 0; background: none;
+        color: var(--cpsu-ink-900) !important; text-decoration: none !important; text-align: left;
+        font-size: 14.5px; font-weight: 600;
+    }
+    .bsheet-row + .bsheet-row, .bsheet-list form + .bsheet-row, .bsheet-row + form .bsheet-row { border-top: 1px solid var(--cpsu-line); }
+    .bsheet-row i { width: 20px; text-align: center; color: var(--cpsu-ink-600); }
+    .bsheet-row:active { background: #eaf0ec; }
+    .bsheet-row.is-danger, .bsheet-row.is-danger i { color: #c0392b !important; }
+    .bsheet-list form { margin: 0; }
+
+    /* ---------- Motion ---------- */
+    @keyframes bnav-page { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes bnav-tile { to { opacity: 1; transform: none; } }
+    @keyframes bnav-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+}
+
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+    .bnav-on .content-wrapper > .content, .bnav-pill, .bnav-ico, .bsheet-panel, .bsheet-backdrop, .bnav { animation: none !important; transition: none !important; }
+    .bsheet-tile { opacity: 1; transform: none; animation: none !important; }
+}

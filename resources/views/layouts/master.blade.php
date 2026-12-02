@@ -30,6 +30,8 @@
     <link rel="stylesheet" href="{{ asset('template/dist/css/style.css') }}">
     <!-- CPSU theme layer -->
     <link rel="stylesheet" href="{{ asset('template/dist/css/theme.css') }}">
+    <!-- Phone layout: bottom tab bar instead of the sidebar (partials/mobile-nav) -->
+    <link rel="stylesheet" href="{{ asset('template/dist/css/mobile-app.css') }}?v={{ @filemtime(public_path('template/dist/css/mobile-app.css')) }}">
     <!-- QR -->
     <script src="{{ asset('template/dist/js/html2canvas.min.js') }}"></script>
     <script src="{{ asset('template/dist/js/qrcode.min.js') }}"></script>
@@ -75,7 +77,7 @@
     }
     </style>
 </head>
-<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed text-sm sb-layout">
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed text-sm sb-layout bnav-on">
     <script>
         // The sidebar starts open on desktop. Phones/tablets start on the icon
         // rail, which the theme only draws when the sidebar is collapsed.
@@ -86,7 +88,12 @@
     <div class="wrapper">
         <!-- Navbar -->
         <nav class="main-header navbar navbar-expand navbar-warning">
-            
+            <!-- Phones only: the sidebar (and its logo) is replaced by the bottom tab bar -->
+            <a href="{{ route('dashboard') }}" class="mbrand" aria-label="CPSU HRIS home">
+                <img src="{{ asset('template/img/CPSU_L.png') }}" alt="">
+                <span>CPSU <b>HRIS</b></span>
+            </a>
+
             <!-- Right navbar links -->
             <ul class="navbar-nav ml-auto">
                 <!-- Optional: shown by partials/push while this browser can install the app -->
@@ -182,6 +189,8 @@
                 </div>
             </div>
         </aside>
+
+        @include('partials.mobile-nav')
 
         <!-- Content Wrapper. Contains page content -->
         <div class="content-wrapper" style="padding-top: 20px;">
