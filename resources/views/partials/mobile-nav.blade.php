@@ -47,10 +47,39 @@
     }
 @endphp
 
-{{-- Start loading a tab's page the moment it is pressed, so it opens faster (Chrome/Edge; ignored elsewhere). --}}
+{{-- Start loading a menu page as soon as it is pressed (phone) or hovered (desktop), so it opens
+     almost at once (Chrome/Edge; ignored elsewhere). Laravel treats these as preloads, not visits:
+     App\Http\Middleware\MarkPrefetchRequests. --}}
 <script type="speculationrules">
-{"prefetch": [{"where": {"selector_matches": "a.bnav-item, a.bsheet-tile"}, "eagerness": "moderate"}]}
+{"prefetch": [{"where": {"selector_matches": "a.bnav-item, a.bsheet-tile, a.mbrand, #mainSidebar a.nav-link[href]:not([href='#'])"}, "eagerness": "moderate"}]}
 </script>
+
+{{-- Skeleton of a page, shown over the content while the next page loads (skeleton.css). --}}
+<div class="nav-skel" id="navSkel" aria-hidden="true">
+    <div class="nav-skel-inner">
+        <span class="sk nav-skel-hero"></span>
+        <div class="sk-grid">
+            @for ($i = 0; $i < 4; $i++)
+                <div class="sk-card">
+                    <div class="sk-card-head">
+                        <span class="sk sk-circle"></span>
+                        <div><span class="sk sk-line is-mid"></span><span class="sk sk-line is-short"></span></div>
+                    </div>
+                </div>
+            @endfor
+        </div>
+        <div class="nav-skel-panel">
+            <span class="sk sk-line is-title"></span>
+            @for ($i = 0; $i < 6; $i++)
+                <div class="nav-skel-row">
+                    <span class="sk sk-circle"></span>
+                    <div><span class="sk sk-line" style="width: {{ [70, 55, 80, 60, 75, 50][$i] }}%"></span><span class="sk sk-line is-tiny"></span></div>
+                    <span class="sk sk-pill"></span>
+                </div>
+            @endfor
+        </div>
+    </div>
+</div>
 
 <nav class="bnav no-anim" id="bnav" aria-label="Main navigation">
     {{-- Bar background with a wave-shaped dip at x=1500; slid under the active tab. --}}
@@ -85,6 +114,10 @@
 
         <p class="bsheet-title">Account</p>
         <div class="bsheet-list">
+            <button type="button" class="bsheet-row" id="bsheetTestPush" data-bsheet-close>
+                <span class="bsheet-row-ico" data-tone="blue" data-icon="bell"></span>
+                <span class="bsheet-row-text">Send a test notification</span>
+            </button>
             <a href="#" class="bsheet-row" data-toggle="modal" data-target="#dataPrivacyModal" data-bsheet-close>
                 <span class="bsheet-row-ico" data-tone="green" data-icon="privacy"></span>
                 <span class="bsheet-row-text">Data Privacy Policy</span>
@@ -132,12 +165,15 @@
             privacy: '<path class="s" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
             logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
             chev: '<path d="m9 18 6-6-6-6"/>',
+            bell: '<path class="s" d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
             close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
         };
         function svg(name) {
             return '<svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>';
         }
         document.querySelectorAll('#bsheet [data-icon]').forEach(function (el) { el.innerHTML = svg(el.dataset.icon); });
+        // Push not set up on this server (partials/push not active): no test button.
+        if (!window.hrisPush) document.getElementById('bsheetTestPush').style.display = 'none';
 
         // ---------- Menu items from the sidebar ----------
         function norm(url) { return String(url).replace(/[?#].*$/, '').replace(/\/+$/, ''); }
@@ -239,18 +275,49 @@
             movePill(Number(tab.dataset.i));
         });
 
-        // Progress line under the top bar while the next page loads.
+        // ---------- While the next page loads (every screen size) ----------
+        // A progress line under the top bar at once, and a skeleton of a page over the content
+        // if it takes more than a moment. Only for menu links, which always open a page
+        // (in-page links may download a file or open a dialog instead).
+        var skel = document.getElementById('navSkel');
+        var NAV_LINKS = 'a.bnav-item, a.bsheet-tile, a.mbrand, #mainSidebar a.nav-link, a[data-skeleton]';
+        var goingTimer = null;
+        function stopGoing() {
+            clearTimeout(goingTimer);
+            document.documentElement.classList.remove('bnav-going');
+            skel.classList.remove('is-armed');
+        }
         document.addEventListener('click', function (e) {
-            var a = e.target.closest('a.bnav-item, a.bsheet-tile, a.mbrand');
-            if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+            var a = e.target.closest(NAV_LINKS);
+            if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return;
+            var href = a.getAttribute('href') || '';
+            if (!href || href.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(href)) return;
+            if (a.target && a.target !== '_self') return;
+            if (a.hasAttribute('download') || a.hasAttribute('data-toggle') || a.origin !== location.origin) return;
             if (norm(a.href) === norm(location.href)) return;
+
+            // Cover just the content area: below the top bar, beside the sidebar.
+            var wrap = document.querySelector('.content-wrapper');
+            var header = document.querySelector('.main-header');
+            if (wrap) {
+                var r = wrap.getBoundingClientRect();
+                var top = Math.max(r.top, header ? header.getBoundingClientRect().bottom : 0, 0);
+                skel.style.top = Math.round(top) + 'px';
+                skel.style.left = Math.round(Math.max(r.left, 0)) + 'px';
+                skel.style.right = Math.round(Math.max(window.innerWidth - r.right, 0)) + 'px';
+                skel.style.bottom = '0px';
+                skel.classList.add('is-armed');
+            }
             document.documentElement.classList.add('bnav-going');
+            // If the page never leaves (the visit was cancelled), put things back.
+            clearTimeout(goingTimer);
+            goingTimer = setTimeout(stopGoing, 10000);
         });
 
         // Coming back with the Back button (page restored from memory): show it as it was.
         window.addEventListener('pageshow', function (e) {
             if (!e.persisted) return;
-            document.documentElement.classList.remove('bnav-going');
+            stopGoing();
             closeSheet();
             tabEls.forEach(function (t, i) {
                 t.classList.toggle('is-active', i === activeIndex);
@@ -302,6 +369,7 @@
             sheet.classList.contains('is-open') ? closeSheet() : openSheet();
         });
         sheet.addEventListener('click', function (e) {
+            if (e.target.closest('#bsheetTestPush') && window.hrisPush) window.hrisPush.test();
             if (e.target.closest('[data-bsheet-close]')) closeSheet();
         });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });

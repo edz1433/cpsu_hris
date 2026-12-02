@@ -177,7 +177,7 @@ document.getElementById("confirmToggle").onclick = function () {
         if (reset) {
             empState.page = 1;
             empState.hasMore = false;
-            $('#employeeTableBody').html('<tr class="no-records"><td colspan="10"><div class="dtr-empty"><div class="dtr-empty-icon"><i class="fas fa-spinner fa-spin"></i></div><h6>Loading employees...</h6></div></td></tr>');
+            $('#employeeTableBody').html(window.hrisSkeleton.rows(10, 8, { person: 1 }));
         }
 
         if (!reset && !empState.hasMore) return;
@@ -225,6 +225,9 @@ document.getElementById("confirmToggle").onclick = function () {
                 empState.isLoading = false;
                 $('#empBatchLoadingSpinner').addClass('d-none');
                 $('#btnLoadNextEmpBatch').prop('disabled', false);
+                if ($('#employeeTableBody .sk-row').length) {
+                    $('#employeeTableBody').html('<tr class="no-records"><td colspan="10" class="text-center text-muted py-4">Couldn\'t load the employees. Please refresh the page.</td></tr>');
+                }
                 console.error('Failed to load employee batch:', err);
             }
         });

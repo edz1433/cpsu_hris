@@ -34,13 +34,18 @@ self.addEventListener('push', (event) => {
         data = { body: event.data ? event.data.text() : '' };
     }
 
-    const icon = new URL('app-icons/icon-192.png', self.registration.scope).href;
+    // icon: the full-colour app icon beside the message. badge: the small white
+    // monochrome mark Android shows in the status bar (a colour icon turns into a blob there).
+    // iPhone always uses the Home Screen app icon and ignores both.
+    const icon = new URL('app-icons/icon-192.png?v=2', self.registration.scope).href;
+    const badge = new URL('app-icons/badge-96.png?v=2', self.registration.scope).href;
 
     event.waitUntil(
         self.registration.showNotification(data.title || 'CPSU HRIS', {
             body: data.body || '',
             icon: icon,
-            badge: icon,
+            badge: badge,
+            timestamp: Date.now(),
             tag: data.tag || undefined,
             renotify: !!data.tag,
             data: { url: data.url || self.registration.scope },

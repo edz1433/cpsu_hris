@@ -287,7 +287,7 @@
             pendingState.page = 1;
             pendingState.hasMore = false;
             let colSpan = pendingState.type == 1 ? 3 : 2;
-            $('#pendingTableBody').html('<tr><td colspan="' + colSpan + '" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin fa-2x mb-2"></i><br>Loading records...</td></tr>');
+            $('#pendingTableBody').html(window.hrisSkeleton.rows(colSpan, 6, { person: 0 }));
         }
         
         if (!reset && !pendingState.hasMore) return;
@@ -345,6 +345,9 @@
                 pendingState.isLoading = false;
                 $('#batchLoadingSpinner').addClass('d-none');
                 $('#btnLoadNextBatch').prop('disabled', false);
+                if ($('#pendingTableBody .sk-row').length) {
+                    $('#pendingTableBody').html('<tr class="no-records"><td colspan="' + (pendingState.type == 1 ? 3 : 2) + '" class="text-center text-muted py-4">Couldn\'t load the records. Please refresh the page.</td></tr>');
+                }
                 console.error('Failed to load pending batch:', err);
             }
         });

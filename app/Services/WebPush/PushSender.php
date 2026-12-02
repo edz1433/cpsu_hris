@@ -11,7 +11,8 @@ use Throwable;
 
 /**
  * Delivers a push message to browser subscriptions and prunes the ones the
- * push service reports as gone (uninstalled app, revoked permission).
+ * push service reports as gone (uninstalled app, revoked permission, or
+ * made with different server keys).
  *
  * Never throws: a failed push must not break the request that triggered it.
  */
@@ -29,9 +30,21 @@ class PushSender
      */
     public function send(Collection $subscriptions, array $message): int
     {
+        return collect($this->deliver($subscriptions, $message))->where('ok', true)->count();
+    }
+
+    /**
+     * Same as send(), with one result per device (for push:check and the test button).
+     *
+     * @return array<int, array{subscription: ?PushSubscription, service: string, ok: bool, status: ?int, reason: string, removed: bool}>
+     */
+    public function deliver(Collection $subscriptions, array $message): array
+    {
         if (!self::enabled() || $subscriptions->isEmpty()) {
-            return 0;
+            return [];
         }
+
+        $byEndpoint = $subscriptions->keyBy('endpoint');
 
         try {
             $webPush = new WebPush([
@@ -40,7 +53,7 @@ class PushSender
                     'publicKey' => config('webpush.public_key'),
                     'privateKey' => config('webpush.private_key'),
                 ],
-            ], ['TTL' => config('webpush.ttl')], 10);
+            ], ['TTL' => config('webpush.ttl'), 'urgency' => 'high'], 10);
 
             $payload = json_encode($message, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
@@ -53,28 +66,80 @@ class PushSender
                 ), $payload);
             }
 
-            $sent = 0;
-            $expired = [];
+            $results = [];
+            $dead = [];
 
             foreach ($webPush->flush() as $report) {
-                if ($report->isSuccess()) {
-                    $sent++;
-                } elseif ($report->isSubscriptionExpired()) {
-                    $expired[] = PushSubscription::hashEndpoint($report->getEndpoint());
-                } else {
-                    Log::warning('Web push failed', ['reason' => $report->getReason()]);
+                $endpoint = $report->getEndpoint();
+                $response = $report->getResponse();
+                $status = $response ? $response->getStatusCode() : null;
+                $body = $response ? trim((string) $report->getResponseContent()) : '';
+                $reason = $report->isSuccess() ? 'delivered to the push service' : trim($report->getReason() . ($body !== '' ? ' ' . $body : ''));
+                $removed = !$report->isSuccess() && ($report->isSubscriptionExpired() || self::madeWithOtherKeys($status, $body));
+
+                if ($removed) {
+                    $dead[] = PushSubscription::hashEndpoint($endpoint);
+                } elseif (!$report->isSuccess()) {
+                    Log::warning('Web push failed', ['service' => self::service($endpoint), 'status' => $status, 'reason' => $reason]);
                 }
+
+                $results[] = [
+                    'subscription' => $byEndpoint->get($endpoint),
+                    'service' => self::service($endpoint),
+                    'ok' => $report->isSuccess(),
+                    'status' => $status,
+                    'reason' => mb_substr($reason, 0, 300),
+                    'removed' => $removed,
+                ];
             }
 
-            if ($expired) {
-                PushSubscription::whereIn('endpoint_hash', $expired)->delete();
+            if ($dead) {
+                PushSubscription::whereIn('endpoint_hash', $dead)->delete();
             }
 
-            return $sent;
+            return $results;
         } catch (Throwable $e) {
             Log::error('Web push error: ' . $e->getMessage());
 
-            return 0;
+            return $subscriptions->map(fn ($sub) => [
+                'subscription' => $sub,
+                'service' => self::service($sub->endpoint),
+                'ok' => false,
+                'status' => null,
+                'reason' => 'could not send: ' . $e->getMessage(),
+                'removed' => false,
+            ])->values()->all();
         }
+    }
+
+    /** Which company's push service a subscription belongs to. */
+    public static function service(string $endpoint): string
+    {
+        $host = (string) parse_url($endpoint, PHP_URL_HOST);
+
+        return match (true) {
+            str_ends_with($host, 'push.apple.com') => 'Apple (iPhone / iPad / Mac Safari)',
+            str_ends_with($host, 'googleapis.com') => 'Google (Chrome / Android)',
+            str_ends_with($host, 'mozilla.com') || str_ends_with($host, 'mozaws.net') => 'Mozilla (Firefox)',
+            str_ends_with($host, 'notify.windows.com') => 'Microsoft (Edge)',
+            default => $host ?: 'unknown',
+        };
+    }
+
+    /**
+     * The subscription was made with other VAPID keys (the server keys changed
+     * since): it can never receive anything again, so it is removed and the
+     * device re-links itself with the current keys on its next visit.
+     */
+    private static function madeWithOtherKeys(?int $status, string $body): bool
+    {
+        if ($status !== 403 && $status !== 400) {
+            return false;
+        }
+
+        return str_contains($body, 'VapidPkHashMismatch')
+            || stripos($body, 'do not correspond') !== false
+            || stripos($body, 'does not correspond') !== false
+            || stripos($body, 'credentials') !== false && stripos($body, 'match') !== false;
     }
 }

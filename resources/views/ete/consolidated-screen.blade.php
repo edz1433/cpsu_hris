@@ -457,10 +457,7 @@
     </div>
 
     <div id="rankingBoard" class="ete-ranking-grid">
-        <div class="ete-empty-state">
-            <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
-            <div>Loading applicant rankings...</div>
-        </div>
+        @include('partials.skeleton', ['type' => 'cards', 'count' => 8, 'class' => 'sk-board-card ete-empty-state', 'label' => 'Loading applicant rankings...'])
     </div>
 </div>
 

@@ -105,7 +105,7 @@
         </div>
         @if($generated)
             <div class="dtr-frame" id="dtrFrame">
-                <div class="dtr-frame-loading"><i class="fas fa-spinner fa-spin"></i> Preparing the logs...</div>
+                <div class="dtr-frame-loading">@include('partials.skeleton', ['type' => 'doc', 'label' => 'Preparing the logs...'])</div>
                 <iframe src="{{ $logsUrl }}" title="Logs preview" onload="this.parentNode.classList.add('is-loaded')"></iframe>
             </div>
         @else

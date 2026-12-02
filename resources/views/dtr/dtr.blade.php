@@ -120,7 +120,7 @@
         </div>
         @if($generated)
             <div class="dtr-frame" id="dtrFrame">
-                <div class="dtr-frame-loading"><i class="fas fa-spinner fa-spin"></i> Preparing the DTR...</div>
+                <div class="dtr-frame-loading">@include('partials.skeleton', ['type' => 'doc', 'label' => 'Preparing the DTR...'])</div>
                 <iframe src="{{ $pdfUrl }}" title="DTR preview" onload="this.parentNode.classList.add('is-loaded')"></iframe>
             </div>
         @else

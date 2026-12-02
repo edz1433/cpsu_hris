@@ -1,0 +1,113 @@
+/* ==========================================================================
+   CPSU HRIS - skeleton loaders
+   Grey placeholders shaped like the content that is on its way, with a soft
+   shimmer. Used instead of spinners for content areas (buttons keep their
+   small "Saving..." spinner). Markup: partials/skeleton, or the
+   window.hrisSkeleton helpers in partials/skeleton-assets for JS-loaded lists.
+   ========================================================================== */
+
+:root {
+    --sk-base: #e6ece8;
+    --sk-shine: #f5f8f6;
+    --sk-radius: 8px;
+}
+
+.sk {
+    display: block;
+    border-radius: var(--sk-radius);
+    background-color: var(--sk-base);
+    background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, var(--sk-shine) 50%, rgba(255, 255, 255, 0) 70%);
+    background-size: 220% 100%;
+    background-repeat: no-repeat;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+}
+.sk-line { height: 12px; width: 100%; }
+.sk-line + .sk-line { margin-top: 10px; }
+.sk-line.is-title { height: 18px; width: 45%; }
+.sk-line.is-short { width: 35%; }
+.sk-line.is-mid { width: 65%; }
+.sk-line.is-tiny { height: 10px; width: 25%; }
+.sk-circle { border-radius: 50%; flex: 0 0 auto; }
+.sk-pill { height: 22px; width: 72px; border-radius: 999px; }
+
+/* Screen readers hear "Loading ..." once; the shapes themselves are hidden. */
+.sk-wrap { position: relative; }
+.sk-wrap [aria-hidden="true"] * { pointer-events: none; }
+
+/* ---------- Card ---------- */
+.sk-card {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 16px; border-radius: 14px;
+    background: #fff; border: 1px solid #e8eeea;
+}
+.sk-card-head { display: flex; align-items: center; gap: 12px; }
+.sk-card-head .sk-circle { width: 40px; height: 40px; }
+.sk-card-head > div { flex: 1 1 auto; min-width: 0; }
+.sk-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+
+/* ---------- Document preview (DTR, leave card, reports) ---------- */
+.sk-doc {
+    width: min(100%, 620px); margin: 0 auto;
+    padding: 28px 32px; border-radius: 6px;
+    background: #fff; box-shadow: 0 1px 3px rgba(16, 40, 28, .08), 0 8px 24px -12px rgba(16, 40, 28, .15);
+}
+.sk-doc-head { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 22px; }
+.sk-doc-head .sk-circle { width: 44px; height: 44px; margin-bottom: 4px; }
+.sk-doc-head .sk-line { margin: 0; }
+.sk-doc-table { display: grid; grid-template-columns: 1.2fr repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+.sk-doc-table .sk { height: 11px; }
+.sk-doc-table .sk.is-head { height: 14px; background-color: #dde5e0; }
+.sk-doc-label { margin-top: 18px; text-align: center; font-size: 12.5px; color: #6b7a72; }
+/* In the PDF preview frames: the page sits at the top, like the PDF will. */
+.dtr-frame .dtr-frame-loading { align-items: flex-start; padding: 24px 16px; overflow: hidden; }
+.dtr-frame .dtr-frame-loading > .sk-wrap { width: 100%; }
+
+/* ---------- Table rows (JS-loaded lists) ---------- */
+tr.sk-row > td { padding-top: 14px !important; padding-bottom: 14px !important; vertical-align: middle; border-color: #eef2f0; }
+tr.sk-row .sk-person { display: flex; align-items: center; gap: 10px; min-width: 160px; }
+tr.sk-row .sk-person .sk-circle { width: 34px; height: 34px; }
+tr.sk-row .sk-person > div { flex: 1 1 auto; }
+tr.sk-row:hover { background: transparent !important; }
+
+/* Skeleton cards inside the ranking boards stand in for real cards (the boards remove *-empty-state). */
+.sk-board-card.ete-empty-state,
+.sk-board-card.interview-empty-state {
+    grid-column: auto !important; text-align: left !important;
+    padding: 16px !important; border: 1px solid #e8eeea !important; border-radius: 14px !important;
+    background: #fff !important; color: inherit !important;
+    display: flex; flex-direction: column; gap: 10px;
+}
+
+/* ---------- Whole page, shown while the next page loads (partials/mobile-nav) ---------- */
+.nav-skel {
+    position: fixed; z-index: 1029;
+    overflow: hidden;
+    padding: 16px;
+    background: var(--cpsu-canvas, #f4f6f5);
+    opacity: 0; visibility: hidden;
+    transition: opacity .18s ease, visibility 0s linear .18s;
+}
+html.bnav-going .nav-skel.is-armed {
+    opacity: 1; visibility: visible;
+    /* Only when the next page takes a moment; fast (preloaded) pages never flash it. */
+    transition: opacity .2s ease .16s, visibility 0s linear .16s;
+}
+.nav-skel-inner { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.nav-skel-hero { height: 112px; border-radius: 18px; }
+.nav-skel-panel { padding: 18px; border-radius: 16px; background: #fff; border: 1px solid #e8eeea; display: flex; flex-direction: column; gap: 14px; }
+.nav-skel-row { display: flex; align-items: center; gap: 12px; }
+.nav-skel-row .sk-circle { width: 36px; height: 36px; }
+.nav-skel-row > div { flex: 1 1 auto; }
+@media (max-width: 767.98px) {
+    .nav-skel { padding: 12px 10px; }
+    .nav-skel-hero { height: 96px; }
+    .nav-skel .sk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sk-doc { padding: 20px 18px; }
+}
+
+@keyframes sk-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .sk { animation: none; }
+    .nav-skel, html.bnav-going .nav-skel.is-armed { transition: none; }
+}

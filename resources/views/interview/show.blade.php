@@ -284,7 +284,7 @@
                     <small class="text-muted" id="panelProgressUpdated"></small>
                 </div>
                 <div id="panelProgressBody">
-                    <div class="progress-empty text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Loading progress…</div>
+                    @include('partials.skeleton', ['type' => 'cards', 'count' => 4, 'label' => 'Loading progress...'])
                 </div>
             </div>
             <div class="modal-footer">

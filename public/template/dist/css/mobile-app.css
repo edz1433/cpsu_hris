@@ -2,7 +2,8 @@
    CPSU HRIS - phone layout (< 768px)
    Loaded after theme.css. On phones the sidebar is replaced by an app-style
    bottom tab bar + "More" sheet (partials/mobile-nav). Tablets and desktops
-   keep the sidebar exactly as before: every rule here sits in the phone query.
+   keep the sidebar exactly as before: every rule here sits in the phone query,
+   except the page-to-page transition near the end, which applies everywhere.
    ========================================================================== */
 
 :root {
@@ -431,37 +432,43 @@
     .bnav-track { max-width: 680px; }
 }
 
-/* ---------- Moving between pages ----------
-   Chrome/Edge 126+ and Safari 18.2+: the top and bottom bars stay still, the round
-   button glides to its new tab and only the page content cross-fades.
-   Other browsers simply load the next page. */
+/* ---------- Moving between pages (every screen size) ----------
+   Chrome/Edge 126+ and Safari 18.2+: the top bar, the sidebar (desktop) and the
+   bottom bar (phone) stay still, the round button glides to its new tab and only
+   the page content cross-fades. Other browsers simply load the next page.
+   While the next page loads: a progress line under the top bar, and a skeleton of
+   a page if it takes more than a moment (skeleton.css, partials/mobile-nav). */
+@view-transition { navigation: auto; }
+.bnav-on .main-header.navbar { view-transition-name: hris-top; }
+.bnav-on .main-sidebar.sb { view-transition-name: hris-side; }
+::view-transition-group(hris-top), ::view-transition-group(hris-side) { animation-duration: .2s; }
+::view-transition-old(root) { animation: bnav-vt-out .15s ease-in both; }
+::view-transition-new(root) { animation: bnav-vt-in .3s cubic-bezier(.2, .8, .2, 1) .05s both; }
+
+html.bnav-going .bnav-on .main-header.navbar::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; z-index: 5;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, #4ade80, var(--cpsu-green-700, #15803d));
+    border-radius: 0 3px 3px 0;
+    animation: bnav-progress 4s cubic-bezier(.08, .8, .2, 1) both;
+}
+
 @media (max-width: 767.98px), (max-height: 500px) and (max-width: 991.98px) and (pointer: coarse) {
-    @view-transition { navigation: auto; }
-    .bnav-on .main-header.navbar { view-transition-name: bnav-top; }
     .bnav-on .bnav { view-transition-name: bnav-bar; }
     .bnav-on .bnav-orb { view-transition-name: bnav-orb; }
     ::view-transition-group(bnav-orb) { animation-duration: .45s; animation-timing-function: cubic-bezier(.45, 1.35, .45, 1); }
-    ::view-transition-group(bnav-top), ::view-transition-group(bnav-bar) { animation-duration: .2s; }
-    ::view-transition-old(root) { animation: bnav-vt-out .15s ease-in both; }
-    ::view-transition-new(root) { animation: bnav-vt-in .3s cubic-bezier(.2, .8, .2, 1) .05s both; }
-
-    /* Thin progress line under the top bar while the next page loads. */
-    html.bnav-going .bnav-on .main-header.navbar::after {
-        content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; z-index: 5;
-        transform-origin: 0 50%;
-        background: linear-gradient(90deg, #4ade80, var(--cpsu-green-700, #15803d));
-        border-radius: 0 3px 3px 0;
-        animation: bnav-progress 4s cubic-bezier(.08, .8, .2, 1) both;
-    }
+    ::view-transition-group(bnav-bar) { animation-duration: .2s; }
 }
 @keyframes bnav-vt-out { to { opacity: 0; } }
 @keyframes bnav-vt-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes bnav-progress { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+    html.bnav-going .bnav-on .main-header.navbar::after { animation-duration: 0s; transform: scaleX(.9); }
+}
 
 @media (max-width: 767.98px) and (prefers-reduced-motion: reduce),
        (max-height: 500px) and (max-width: 991.98px) and (pointer: coarse) and (prefers-reduced-motion: reduce) {
     .bnav-on .content-wrapper > .content, .bnav-wave, .bnav-orb, .bnav-orb svg, .bnav-orb i, .bnav-ico, .bnav-label, .bsheet, .bsheet-panel, .bsheet-backdrop, .bnav { animation: none !important; transition: none !important; }
     .bsheet-tile { opacity: 1; transform: none; animation: none !important; }
-    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-    html.bnav-going .bnav-on .main-header.navbar::after { animation-duration: 0s; transform: scaleX(.9); }
 }

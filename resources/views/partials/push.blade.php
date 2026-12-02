@@ -167,7 +167,7 @@
         <div class="hs-card">
             <button type="button" class="hs-close" id="hsClose" aria-label="Close"><i class="fas fa-times"></i></button>
             <div class="hs-head">
-                <img src="{{ asset('app-icons/icon-192.png') }}" alt="">
+                <img src="{{ asset('app-icons/icon-192.png') . '?v=2' }}" alt="">
                 <div class="hs-brand">CPSU HRIS<small>Set up this device</small></div>
             </div>
             <ol class="hs-steps" id="hsSteps" aria-label="Setup steps"></ol>
@@ -261,11 +261,44 @@
 
         var swReg = null;
 
+        // A subscription made with older server keys can never receive anything
+        // (Apple / Google reject every message), so it must be replaced.
+        function madeWithCurrentKey(sub) {
+            try {
+                var key = sub.options && sub.options.applicationServerKey;
+                if (!key) return true; // browser doesn't say: assume it's fine
+                var a = new Uint8Array(key), b = keyToBytes(VAPID_KEY);
+                if (a.length !== b.length) return false;
+                for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+                return true;
+            } catch (e) {
+                return true;
+            }
+        }
+
+        // Errors say where they came from: 'browser' (the device refused or needs a tap,
+        // e.g. iPhone) or 'server' (HRIS did not save the link; .status has the HTTP code).
+        function failure(kind, detail) {
+            var err = new Error(kind + ': ' + detail);
+            err.kind = kind;
+            err.status = typeof detail === 'number' ? detail : 0;
+            return err;
+        }
+
         function subscribe(reg) {
             return reg.pushManager.getSubscription().then(function (existing) {
-                return existing || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(VAPID_KEY) });
+                if (existing && !madeWithCurrentKey(existing)) {
+                    return existing.unsubscribe().then(function () { return null; }, function () { return null; });
+                }
+                return existing;
+            }).then(function (existing) {
+                return existing || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(VAPID_KEY) })
+                    .catch(function (e) { throw failure('browser', e && e.name || 'error'); });
             }).then(function (sub) {
-                return post(SUBSCRIBE_URL, payload(sub)).then(function () { return sub; });
+                return post(SUBSCRIBE_URL, payload(sub)).then(function (res) {
+                    if (!res.ok) throw failure('server', res.status);
+                    return sub;
+                }, function () { throw failure('server', 0); });
             });
         }
 
@@ -525,15 +558,53 @@
             finishing = true;
             rememberQuiet(false);
             if (el('hrisSetup')) busy(true, 'Finishing setup&hellip;');
-            (swReg ? subscribe(swReg) : Promise.reject()).then(function () {
+            (swReg ? subscribe(swReg) : Promise.reject(failure('browser', 'no service worker'))).then(function () {
                 finishing = false;
                 if (!el('hrisSetup')) return;
                 closeCard();
                 if (window.toastr) toastr.success('All set! You\'ll get HRIS notifications on this device.');
-            }, function () {
+            }, function (err) {
                 finishing = false;
+                if (err && err.kind === 'server') return showLinkProblem(err.status);
                 showNotify();
-                note('Notifications are allowed, but this device could not be linked. Please try again.');
+                note(isIos
+                    ? 'Tap the button to finish turning on notifications.'
+                    : 'Notifications are allowed, but this device could not be linked. Please try again.');
+            });
+        }
+
+        // HRIS itself did not save the link. Say so, but never lock anyone out over a server problem.
+        function showLinkProblem(status) {
+            show({
+                required: false, icon: 'fa-bell', warn: true,
+                title: 'This device isn\'t linked yet',
+                lead: 'Notifications are allowed, but HRIS could not save this device'
+                    + (status ? ' (error ' + status + ')' : ' (no connection)') + '. '
+                    + (status === 419 ? 'The page was open for a long time; ' : '')
+                    + 'Tap <b>Try again</b>. If it keeps happening, please tell the HRIS administrator.',
+                button: '<i class="fas fa-redo"></i> Try again',
+                onClick: finish,
+                alt: { label: 'Later', onClick: closeCard }
+            });
+        }
+
+        // iPhone / iPad: the sign-up must happen inside the tap itself (Safari refuses it
+        // a moment later), and it is also what asks for permission. So call it first thing.
+        function subscribeInThisTap() {
+            var asked;
+            try {
+                asked = swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(VAPID_KEY) });
+            } catch (e) {
+                asked = Promise.reject(e);
+            }
+            return asked.then(function (sub) {
+                return post(SUBSCRIBE_URL, payload(sub)).then(function (res) {
+                    if (!res.ok) throw failure('server', res.status);
+                }, function () { throw failure('server', 0); });
+            }, function (e) {
+                // Linked earlier with other server keys: replace it (subscribe() handles that).
+                if (e && e.name === 'InvalidStateError') return subscribe(swReg);
+                throw failure('browser', e && e.name || 'error');
             });
         }
 
@@ -546,6 +617,21 @@
 
         function askPermission() {
             busy(true, 'Waiting for your answer&hellip;');
+
+            if (isIos && swReg) {
+                subscribeInThisTap().then(finish, function (err) {
+                    if (err && err.kind === 'server') return showLinkProblem(err.status);
+                    if (Notification.permission === 'denied') return showBlocked();
+                    if (Notification.permission === 'granted') {
+                        showNotify();
+                        return note('Almost done: tap the button once more.');
+                    }
+                    showNotify();
+                    note('Choose Allow when your iPhone asks. Nothing appeared? Tap the button again.');
+                });
+                return;
+            }
+
             var answered = false;
             // A quiet request never shows a pop-up and may never answer, so
             // after a few seconds show where the browser put it.
@@ -589,6 +675,34 @@
             document.addEventListener('visibilitychange', function () { if (!document.hidden) onChange(); });
         }
 
+        // "Send a test notification" (More menu on phones): links this device if needed,
+        // then asks HRIS to push a test to every device of the signed-in account.
+        window.hrisPush = {
+            test: function () {
+                var say = function (type, text) { if (window.toastr) toastr[type](text); else alert(text); };
+                if (!pushSupported) {
+                    return say('info', iosNeedsInstall || isIos
+                        ? 'On iPhone, notifications only work in the HRIS app on your Home Screen. Open it from there and try again.'
+                        : 'This browser can\'t receive notifications. Try Chrome, Edge, Safari or Firefox.');
+                }
+                if (Notification.permission !== 'granted') return requireNotifications();
+                var link = swReg ? subscribe(swReg) : Promise.resolve();
+                link.catch(function () {}).then(function () {
+                    return post(@json(route('push.test')), {});
+                }).then(function (res) {
+                    return res.json().catch(function () { return {}; }).then(function (data) {
+                        if (!res.ok) return say('error', data.message || ('Could not send a test (error ' + res.status + ').'));
+                        if (!data.devices) return say('warning', data.message || 'No device is linked to your account yet.');
+                        if (data.delivered === data.devices) {
+                            return say('success', 'Test sent to ' + data.devices + ' device' + (data.devices > 1 ? 's' : '') + '. It should appear in a few seconds.');
+                        }
+                        say('warning', 'Sent to ' + data.delivered + ' of ' + data.devices + ' devices. The others could not be reached'
+                            + ((data.failures || []).some(function (f) { return f.removed; }) ? ' and were unlinked; they re-link the next time HRIS is opened on them.' : '; please tell the HRIS administrator.'));
+                    });
+                }).catch(function () { say('error', 'Could not reach HRIS. Check your connection.'); });
+            }
+        };
+
         // Old versions stored this flag and hid the Install button for good, even after uninstalling.
         try { localStorage.removeItem('hrisInstalled'); } catch (e) {}
 
@@ -618,13 +732,27 @@
                 if (Notification.permission === 'granted') {
                     rememberQuiet(false);
                     // Re-link this device to the account now signed in (shared PCs, key changes).
-                    subscribe(reg).catch(function () {});
+                    subscribe(reg).catch(function (err) {
+                        if (err && err.kind === 'browser') {
+                            // iPhone: a new link can only be made from a tap, so ask for one.
+                            watchPermission();
+                            return showNotify();
+                        }
+                        // HRIS did not save it: mention it once per visit, without blocking.
+                        try {
+                            if (sessionStorage.getItem('hrisLinkWarned')) return;
+                            sessionStorage.setItem('hrisLinkWarned', '1');
+                        } catch (e) {}
+                        if (window.toastr) toastr.warning('This device could not be linked for notifications' + (err && err.status ? ' (error ' + err.status + ')' : '') + '. It will try again on the next page.');
+                    });
                 } else {
                     watchPermission();
                     requireNotifications();
                 }
 
-                // Signing out stops this device getting the account's alerts.
+                // Signing out stops this device getting the account's alerts: HRIS forgets the
+                // link. The browser keeps its subscription on purpose, so the next sign-in can
+                // re-link it without a tap (iPhone only allows a brand-new one from a tap).
                 document.addEventListener('submit', function (e) {
                     var form = e.target;
                     if (!form || !form.action || form.dataset.pushCleared || new URL(form.action, location.href).pathname !== LOGOUT_PATH) return;
@@ -636,7 +764,7 @@
 
                     reg.pushManager.getSubscription().then(function (sub) {
                         if (!sub) return;
-                        return post(UNSUBSCRIBE_URL, { endpoint: sub.endpoint }, true).then(function () { return sub.unsubscribe(); });
+                        return post(UNSUBSCRIBE_URL, { endpoint: sub.endpoint }, true);
                     }).catch(function () {}).then(function () {
                         clearTimeout(timer);
                         done();

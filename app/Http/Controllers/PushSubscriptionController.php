@@ -60,6 +60,44 @@ class PushSubscriptionController extends Controller
         return response()->json(['success' => true]);
     }
 
+    /**
+     * "Send me a test notification": goes to every device linked to the signed-in
+     * account, and says what each push service answered.
+     */
+    public function test(Request $request, PushSender $sender)
+    {
+        if (!PushSender::enabled()) {
+            return response()->json(['message' => 'Push notifications are not configured on the server.'], 503);
+        }
+
+        $subscriber = $this->subscriber();
+        if (!$subscriber) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+
+        $devices = PushSubscription::where('subscriber_type', $subscriber[0])->where('subscriber_id', $subscriber[1])->get();
+        if ($devices->isEmpty()) {
+            return response()->json(['devices' => 0, 'delivered' => 0, 'message' => 'No device is linked to your account yet.']);
+        }
+
+        $results = $sender->deliver($devices, [
+            'title' => 'CPSU HRIS test notification',
+            'body' => 'It works! HRIS notifications reach this device.',
+            'url' => route('dashboard'),
+            'tag' => 'hris-test',
+        ]);
+
+        return response()->json([
+            'devices' => count($results),
+            'delivered' => collect($results)->where('ok', true)->count(),
+            'failures' => collect($results)->where('ok', false)->map(fn ($r) => [
+                'service' => $r['service'],
+                'status' => $r['status'],
+                'removed' => $r['removed'],
+            ])->values(),
+        ]);
+    }
+
     public function destroy(Request $request)
     {
         $data = $request->validate(['endpoint' => ['required', 'string', 'max:2048']]);

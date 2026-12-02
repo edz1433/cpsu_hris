@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="{{ asset('template/dist/css/theme.css') }}">
     <!-- Phone layout: bottom tab bar instead of the sidebar (partials/mobile-nav) -->
     <link rel="stylesheet" href="{{ asset('template/dist/css/mobile-app.css') }}?v={{ @filemtime(public_path('template/dist/css/mobile-app.css')) }}">
+    @include('partials.skeleton-assets')
     <!-- QR -->
     <script src="{{ asset('template/dist/js/html2canvas.min.js') }}"></script>
     <script src="{{ asset('template/dist/js/qrcode.min.js') }}"></script>
