@@ -91,8 +91,8 @@
             <ul class="navbar-nav ml-auto">
                 <!-- Optional: shown by partials/push while this browser can install the app -->
                 <li class="nav-item" id="hrisSetupNavItem" style="display:none;">
-                    <a class="nav-link text-success1 hs-nav" href="#" id="hrisSetupBtn" title="Install CPSU HRIS as an app">
-                        <i class="fas fa-download"></i> <span class="d-none d-sm-inline">Install App</span>
+                    <a class="nav-link hs-nav" href="#" id="hrisSetupBtn" title="Install CPSU HRIS as an app">
+                        <span class="hs-nav-pill"><i class="fas fa-download"></i><span class="d-none d-sm-inline">Install App</span></span>
                     </a>
                 </li>
 

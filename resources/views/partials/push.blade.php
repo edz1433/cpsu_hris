@@ -19,7 +19,19 @@
 --}}
 <style>
     /* Navbar entry (optional install) */
-    .hs-nav { position: relative; font-weight: 600; }
+    .hs-nav { position: relative; display: flex; align-items: center; }
+    .hs-nav-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        height: 30px; padding: 0 12px; border-radius: 999px;
+        background: #146a3b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1;
+        box-shadow: 0 2px 6px rgba(20, 106, 59, .25);
+        transition: background-color .15s ease, transform .05s ease;
+    }
+    .hs-nav:hover .hs-nav-pill { background: #0f5a32; }
+    .hs-nav:active .hs-nav-pill { transform: translateY(1px); }
+    .hs-nav:focus-visible { outline: none; }
+    .hs-nav:focus-visible .hs-nav-pill { outline: 3px solid #9ad3b3; outline-offset: 2px; }
+    @media (max-width: 575.98px) { .hs-nav-pill { width: 30px; padding: 0; justify-content: center; } }
 
     /* Card */
     .hs-overlay {
@@ -200,6 +212,7 @@
         var isInAppBrowser = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(ua);
         var pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
+        // True only inside the installed app's own window.
         function isInstalled() {
             return window.navigator.standalone === true
                 || window.matchMedia('(display-mode: standalone)').matches
@@ -210,14 +223,6 @@
         var canInstall = !isInAppBrowser && (isIos || isAndroid || isChromium || (isMacSafari && safariVersion >= 17));
         // iPhone in a Safari tab: notifications only exist in the installed app.
         var iosNeedsInstall = isIos && !pushSupported && canInstall && !isInstalled();
-
-        // ---------- Storage (can be blocked) ----------
-        function remember(installed) {
-            try { installed ? localStorage.setItem('hrisInstalled', '1') : localStorage.removeItem('hrisInstalled'); } catch (e) {}
-        }
-        function remembered() {
-            try { return localStorage.getItem('hrisInstalled') === '1'; } catch (e) { return false; }
-        }
 
         // ---------- Push subscription ----------
         function csrf() {
@@ -267,9 +272,12 @@
         function el(id) { return document.getElementById(id); }
 
         // ---------- Navbar "Install app" (optional) ----------
+        // Shown in every browser tab that can install apps, even when HRIS is
+        // already installed (another profile, or reinstalling): the card then
+        // explains how to open it. Hidden only inside the installed app window.
         function refreshNav() {
             var nav = el('hrisSetupNavItem');
-            if (nav) nav.style.display = (canInstall && !isInstalled() && !remembered() && !iosNeedsInstall) ? '' : 'none';
+            if (nav) nav.style.display = (canInstall && !isInstalled() && !iosNeedsInstall) ? '' : 'none';
         }
 
         // ---------- Card ----------
@@ -391,34 +399,49 @@
             });
         }
 
+        // Where an installed HRIS is opened from, on this kind of device.
+        function openInstalledHint() {
+            if (isIos || isAndroid) return 'open <b>CPSU HRIS</b> from your home screen.';
+            if (isMacSafari) return 'open <b>CPSU HRIS</b> from your Dock or Launchpad.';
+            return 'open <b>CPSU HRIS</b> from your desktop or Start menu, or click '
+                + chip('<i class="fas fa-external-link-alt"></i> Open in app') + ' at the right end of the address bar.';
+        }
+
         // Everyone else: optional, from the navbar.
         function showInstall() {
             var oneTap = window.hrisPwa && window.hrisPwa.canPrompt();
-            show({
-                required: false, icon: 'fa-download',
-                title: 'Install the HRIS app',
-                lead: 'Optional: open HRIS like any other app, straight from your home screen or desktop.'
-                    + (oneTap ? '' : ' Here\'s how:'),
-                howto: oneTap ? [] : installSteps(),
-                button: oneTap ? '<i class="fas fa-download"></i> Install CPSU HRIS' : '<i class="fas fa-check"></i> Done',
-                onClick: function () {
-                    if (window.hrisPwa && window.hrisPwa.canPrompt()) {
+
+            if (oneTap) {
+                return show({
+                    required: false, icon: 'fa-download',
+                    title: 'Install the HRIS app',
+                    lead: 'Open HRIS like any other app, straight from your desktop, Start menu or home screen, and get notifications even when the browser is closed.',
+                    howto: [],
+                    button: '<i class="fas fa-download"></i> Install CPSU HRIS',
+                    onClick: function () {
                         busy(true, 'Installing&hellip;');
                         window.hrisPwa.prompt().then(function (outcome) {
                             if (outcome === 'accepted') {
-                                remember(true);
                                 closeCard();
-                                if (window.toastr) toastr.success('CPSU HRIS is installed on this device.');
                             } else {
                                 showInstall();
                             }
                         });
-                        return;
-                    }
-                    remember(true);
-                    closeCard();
-                },
-                alt: { label: 'Not now', onClick: closeCard }
+                    },
+                    alt: { label: 'Not now', onClick: closeCard }
+                });
+            }
+
+            // The browser has no one-click install to offer: either HRIS is
+            // already installed in this browser profile, or it must be done by hand.
+            show({
+                required: false, icon: 'fa-download',
+                title: 'Install the HRIS app',
+                lead: '<b>Already installed?</b> ' + openInstalledHint()
+                    + '<br><br><b>Not yet?</b> Install it here:',
+                howto: installSteps(),
+                button: '<i class="fas fa-check"></i> Got it',
+                onClick: closeCard
             });
         }
 
@@ -566,7 +589,8 @@
             document.addEventListener('visibilitychange', function () { if (!document.hidden) onChange(); });
         }
 
-        if (isInstalled()) remember(true);
+        // Old versions stored this flag and hid the Install button for good, even after uninstalling.
+        try { localStorage.removeItem('hrisInstalled'); } catch (e) {}
 
         document.addEventListener('DOMContentLoaded', function () {
             // Navbar "Install app" opens the optional install card.
@@ -576,9 +600,13 @@
                     if (!required) showInstall();
                 }
             });
-            // The browser only offers installing when the app isn't installed.
-            document.addEventListener('hris:installable', function () { remember(false); refreshNav(); });
-            document.addEventListener('hris:installed', function () { remember(true); refreshNav(); });
+            // An open install card switches to one-click install once the browser offers it.
+            document.addEventListener('hris:installable', function () {
+                if (el('hrisSetup') && !required) showInstall();
+            });
+            document.addEventListener('hris:installed', function () {
+                if (el('hrisSetup') && !required) closeCard();
+            });
 
             refreshNav();
 

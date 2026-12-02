@@ -522,7 +522,12 @@ class MasterController extends Controller
 
         $settings = Setting::firstOrCreate([], ['maintenance' => false]);
         $settings->maintenance = $validated['maintenance'];
+        $changed = $settings->isDirty('maintenance');
         $settings->save();
+
+        if ($changed) {
+            \App\Services\WebPush\MaintenancePush::announce($settings->maintenance);
+        }
 
         $message = $settings->maintenance
             ? 'Maintenance mode enabled. New logins are now blocked.'

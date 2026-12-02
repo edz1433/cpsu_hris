@@ -15,7 +15,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Time-in / time-out push reminders, by each employee's official time.
+        $schedule->command('attendance:remind')->everyMinute()->withoutOverlapping(5);
     }
 
     /**
