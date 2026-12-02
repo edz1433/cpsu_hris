@@ -47,10 +47,15 @@
     }
 @endphp
 
-<nav class="bnav" id="bnav" aria-label="Main navigation">
-    <div class="bnav-track" id="bnavTrack">
-        <span class="bnav-pill is-none" id="bnavPill" aria-hidden="true"></span>
+<nav class="bnav no-anim" id="bnav" aria-label="Main navigation">
+    {{-- Bar background with a wave-shaped dip at x=1500; slid under the active tab. --}}
+    <div class="bnav-clip" aria-hidden="true">
+        <svg class="bnav-wave" viewBox="0 0 3000 240" width="3000" height="240" focusable="false">
+            <path d="M0 0H1438C1452 0 1458 4 1463 12C1471 24.8 1483 34 1500 34C1517 34 1529 24.8 1537 12C1542 4 1548 0 1562 0H3000V240H0Z"/>
+        </svg>
     </div>
+    <span class="bnav-orb is-none" id="bnavOrb" aria-hidden="true"></span>
+    <div class="bnav-track" id="bnavTrack"></div>
 </nav>
 
 <div class="bsheet" id="bsheet" aria-hidden="true">
@@ -165,10 +170,9 @@
         var more = items.filter(function (it) { return tabs.indexOf(it) < 0; });
 
         // ---------- Tab bar ----------
+        var bar = document.getElementById('bnav');
         var track = document.getElementById('bnavTrack');
-        var pill = document.getElementById('bnavPill');
-        var n = tabs.length + 1;
-        track.style.setProperty('--n', n);
+        var orb = document.getElementById('bnavOrb');
 
         function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
         function iconOf(it) { return it.svg ? svg(it.svg) : '<i class="' + esc(it.icon) + '" aria-hidden="true"></i>'; }
@@ -188,13 +192,36 @@
             activeIndex = tabs.length;
             moreBtn.classList.add('is-active');
         }
-        function movePill(i) {
-            pill.classList.toggle('is-none', i < 0);
-            if (i >= 0) track.style.setProperty('--i', i);
+        // The round button + wave dip sit over tab i (or hide when no tab is current).
+        var tabEls = track.querySelectorAll('.bnav-item');
+        var orbAt = -1;
+        function movePill(i, instant) {
+            var el = tabEls[i];
+            if (instant) bar.classList.add('no-anim');
+            if (!el) {
+                orbAt = -1;
+                orb.classList.add('is-none');
+                bar.style.setProperty('--x', '-200px');
+            } else {
+                var r = el.getBoundingClientRect(), b = bar.getBoundingClientRect();
+                bar.style.setProperty('--x', Math.round(r.left - b.left + r.width / 2) + 'px');
+                if (orbAt !== i) {
+                    orb.innerHTML = el.querySelector('.bnav-ico').innerHTML;
+                    orb.classList.remove('is-none', 'is-pop');
+                    void orb.offsetWidth;            // restart the icon animation
+                    if (!instant) orb.classList.add('is-pop');
+                }
+                orbAt = i;
+            }
+            if (instant) requestAnimationFrame(function () { requestAnimationFrame(function () { bar.classList.remove('no-anim'); }); });
         }
-        movePill(activeIndex);
+        movePill(activeIndex, true);
+        if (activeIndex >= 0) orb.classList.add('is-in');
+        window.addEventListener('resize', function () { movePill(orbAt, true); });
+        // The round button acts as the tab it stands for (e.g. closes the menu when it is "More").
+        orb.addEventListener('click', function () { if (tabEls[orbAt]) tabEls[orbAt].click(); });
 
-        // Tapping a tab slides the highlight there right away, before the page loads.
+        // Tapping a tab slides the button there right away, before the page loads.
         track.addEventListener('click', function (e) {
             var tab = e.target.closest('a.bnav-item');
             if (!tab || e.metaKey || e.ctrlKey || e.shiftKey) return;
