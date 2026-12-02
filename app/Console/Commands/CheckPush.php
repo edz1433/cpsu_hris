@@ -21,8 +21,10 @@ class CheckPush extends Command
 {
     protected $signature = 'push:check
         {--employee= : Only this employee (ID number or username)}
-        {--user= : Only this admin-side account (username or email)}
+        {--user= : Only this admin-side account (its username)}
         {--send : Send a test notification and show each device\'s result}
+        {--list : List each linked device with its account}
+        {--apple : Only iPhone / iPad / Mac Safari devices}
         {--all : With --send and no --employee/--user: every linked device}';
 
     protected $description = 'Check web push setup and test delivery to linked devices';
@@ -58,6 +60,13 @@ class CheckPush extends Command
 
         foreach ($devices->groupBy(fn ($d) => PushSender::service($d->endpoint)) as $service => $rows) {
             $this->line("  {$service}: {$rows->count()}");
+        }
+
+        if ($this->option('list')) {
+            $this->newLine();
+            foreach ($devices as $device) {
+                $this->line(sprintf('  %-34s %s', PushSender::service($device->endpoint), $this->owner($device)));
+            }
         }
 
         if (!$this->option('send')) {
@@ -124,8 +133,12 @@ class CheckPush extends Command
             $employee = Employee::where('emp_ID', $id)->orWhere('username', $id)->first();
             $query->where('subscriber_type', PushSubscription::TYPE_EMPLOYEE)->where('subscriber_id', $employee->id ?? 0);
         } elseif ($id = $this->option('user')) {
-            $user = User::where('username', $id)->orWhere('email', $id)->first();
+            $user = User::where('username', $id)->first();
             $query->where('subscriber_type', PushSubscription::TYPE_USER)->where('subscriber_id', $user->id ?? 0);
+        }
+
+        if ($this->option('apple')) {
+            $query->where('endpoint', 'like', '%push.apple.com%');
         }
 
         return $query->orderByDesc('updated_at')->get();

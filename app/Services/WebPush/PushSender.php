@@ -119,7 +119,7 @@ class PushSender
 
         return match (true) {
             str_ends_with($host, 'push.apple.com') => 'Apple (iPhone / iPad / Mac Safari)',
-            str_ends_with($host, 'googleapis.com') => 'Google (Chrome / Android)',
+            str_ends_with($host, 'googleapis.com') || str_ends_with($host, 'google.com') => 'Google (Chrome / Android)',
             str_ends_with($host, 'mozilla.com') || str_ends_with($host, 'mozaws.net') => 'Mozilla (Firefox)',
             str_ends_with($host, 'notify.windows.com') => 'Microsoft (Edge)',
             default => $host ?: 'unknown',
