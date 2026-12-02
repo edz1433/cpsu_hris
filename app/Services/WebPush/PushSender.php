@@ -47,13 +47,7 @@ class PushSender
         $byEndpoint = $subscriptions->keyBy('endpoint');
 
         try {
-            $webPush = new WebPush([
-                'VAPID' => [
-                    'subject' => config('webpush.subject'),
-                    'publicKey' => config('webpush.public_key'),
-                    'privateKey' => config('webpush.private_key'),
-                ],
-            ], ['TTL' => config('webpush.ttl'), 'urgency' => 'high'], 10);
+            $webPush = self::client();
 
             $payload = json_encode($message, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
@@ -109,6 +103,33 @@ class PushSender
                 'reason' => 'could not send: ' . $e->getMessage(),
                 'removed' => false,
             ])->values()->all();
+        }
+    }
+
+    /**
+     * The library checks the server when it starts. Without the GMP or BCMath
+     * PHP extension it raises a harmless "install one to speed things up"
+     * notice, and Laravel turns every notice into an exception, which stopped
+     * every push from being sent. That one notice is ignored here; anything
+     * else still surfaces as before.
+     */
+    private static function client(): WebPush
+    {
+        set_error_handler(
+            fn (int $level, string $message) => str_contains($message, 'GMP or BCMath'),
+            E_USER_NOTICE
+        );
+
+        try {
+            return new WebPush([
+                'VAPID' => [
+                    'subject' => config('webpush.subject'),
+                    'publicKey' => config('webpush.public_key'),
+                    'privateKey' => config('webpush.private_key'),
+                ],
+            ], ['TTL' => config('webpush.ttl'), 'urgency' => 'high'], 10);
+        } finally {
+            restore_error_handler();
         }
     }
 
