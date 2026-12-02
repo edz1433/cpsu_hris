@@ -46,45 +46,69 @@ class PushSender
 
         $byEndpoint = $subscriptions->keyBy('endpoint');
 
+        // A broadcast (maintenance, announcements) can reach hundreds of devices and
+        // runs after the page has responded: don't let PHP's time limit cut it short.
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(300);
+        }
+        ignore_user_abort(true);
+
         try {
             $webPush = self::client();
-
             $payload = json_encode($message, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-
-            foreach ($subscriptions as $sub) {
-                $webPush->queueNotification(new Subscription(
-                    $sub->endpoint,
-                    $sub->public_key,
-                    $sub->auth_token,
-                    $sub->content_encoding ?: 'aes128gcm'
-                ), $payload);
-            }
 
             $results = [];
             $dead = [];
+            $pending = $subscriptions->values();
 
-            foreach ($webPush->flush() as $report) {
-                $endpoint = $report->getEndpoint();
-                $response = $report->getResponse();
-                $status = $response ? $response->getStatusCode() : null;
-                $body = $response ? trim((string) $report->getResponseContent()) : '';
-                $reason = $report->isSuccess() ? 'delivered to the push service' : trim($report->getReason() . ($body !== '' ? ' ' . $body : ''));
-                $removed = !$report->isSuccess() && ($report->isSubscriptionExpired() || self::madeWithOtherKeys($status, $body));
-
-                if ($removed) {
-                    $dead[] = PushSubscription::hashEndpoint($endpoint);
-                } elseif (!$report->isSuccess()) {
-                    Log::warning('Web push failed', ['service' => self::service($endpoint), 'status' => $status, 'reason' => $reason]);
+            // Second round: only devices that failed for a passing reason (timeout,
+            // connection, rate limit, push service error) are tried once more.
+            for ($round = 1; $round <= 2 && $pending->isNotEmpty(); $round++) {
+                foreach ($pending as $sub) {
+                    $webPush->queueNotification(new Subscription(
+                        $sub->endpoint,
+                        $sub->public_key,
+                        $sub->auth_token,
+                        $sub->content_encoding ?: 'aes128gcm'
+                    ), $payload);
                 }
 
-                $results[] = [
-                    'subscription' => $byEndpoint->get($endpoint),
-                    'service' => self::service($endpoint),
-                    'ok' => $report->isSuccess(),
-                    'status' => $status,
-                    'reason' => mb_substr($reason, 0, 300),
-                    'removed' => $removed,
-                ];
+                $retry = collect();
+                $webPush->flushPooled(function ($report) use (&$results, &$dead, &$retry, $byEndpoint, $round) {
+                    $endpoint = $report->getEndpoint();
+                    $response = $report->getResponse();
+                    $status = $response ? $response->getStatusCode() : null;
+                    $body = $response ? trim((string) $report->getResponseContent()) : '';
+                    $ok = $report->isSuccess();
+                    $reason = $ok ? 'delivered to the push service' : trim($report->getReason() . ($body !== '' ? ' ' . $body : ''));
+                    $removed = !$ok && ($report->isSubscriptionExpired() || self::madeWithOtherKeys($status, $body));
+
+                    if (!$ok && !$removed && $round === 1 && self::worthRetrying($status) && $byEndpoint->has($endpoint)) {
+                        $retry->push($byEndpoint->get($endpoint));
+
+                        return;
+                    }
+
+                    if ($removed) {
+                        $dead[] = PushSubscription::hashEndpoint($endpoint);
+                    } elseif (!$ok) {
+                        Log::warning('Web push failed', ['service' => self::service($endpoint), 'status' => $status, 'reason' => mb_substr($reason, 0, 300)]);
+                    }
+
+                    $results[] = [
+                        'subscription' => $byEndpoint->get($endpoint),
+                        'service' => self::service($endpoint),
+                        'ok' => $ok,
+                        'status' => $status,
+                        'reason' => mb_substr($reason, 0, 300),
+                        'removed' => $removed,
+                    ];
+                }, self::BATCH_SIZE, self::CONCURRENCY);
+
+                $pending = $retry;
+                if ($pending->isNotEmpty()) {
+                    usleep(1500000); // give the push service a moment before the retry
+                }
             }
 
             if ($dead) {
@@ -106,6 +130,21 @@ class PushSender
         }
     }
 
+    // Messages are encrypted and sent BATCH_SIZE at a time, with at most CONCURRENCY
+    // requests open at once. Sending hundreds simultaneously (the library's default)
+    // made some time out or fail, and those devices never got the message.
+    private const BATCH_SIZE = 200;
+    private const CONCURRENCY = 25;
+
+    /** Extra Guzzle options for the HTTP client (tests swap in a fake push service here). */
+    public static array $httpOptions = [];
+
+    /** Timeouts / no answer, rate limits and push-service errors usually pass. */
+    private static function worthRetrying(?int $status): bool
+    {
+        return $status === null || $status === 429 || $status >= 500;
+    }
+
     /**
      * The library checks the server when it starts. Without the GMP or BCMath
      * PHP extension it raises a harmless "install one to speed things up"
@@ -121,13 +160,18 @@ class PushSender
         );
 
         try {
-            return new WebPush([
+            // urgency "high": Android delivers it at once even when the phone is
+            // idle / battery saving (Doze) instead of holding it back.
+            $webPush = new WebPush([
                 'VAPID' => [
                     'subject' => config('webpush.subject'),
                     'publicKey' => config('webpush.public_key'),
                     'privateKey' => config('webpush.private_key'),
                 ],
-            ], ['TTL' => config('webpush.ttl'), 'urgency' => 'high'], 10);
+            ], ['TTL' => config('webpush.ttl'), 'urgency' => 'high'], 15, self::$httpOptions);
+
+            // Sign the server's identity once per push service, not once per message.
+            return $webPush->setReuseVAPIDHeaders(true);
         } finally {
             restore_error_handler();
         }
