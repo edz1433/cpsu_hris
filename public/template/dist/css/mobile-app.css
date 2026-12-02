@@ -28,8 +28,9 @@
         margin-left: 0 !important;
         width: 100% !important;
     }
-    /* clip (not hidden) so the window stays the scroller */
-    body.bnav-on, .bnav-on .wrapper { max-width: 100%; overflow-x: clip; }
+    /* clip (not hidden) so the window stays the scroller; older Safari gets hidden on the wrapper */
+    .bnav-on .wrapper { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
+    body.bnav-on { max-width: 100%; overflow-x: clip; }
 
     .bnav-on .content-wrapper {
         padding-top: 12px !important;
@@ -41,7 +42,10 @@
     .bnav-on .main-footer { display: none !important; }
 
     /* ---------- Top bar: brand left, actions right ---------- */
-    .bnav-on .main-header.navbar { padding: 0 6px 0 12px; min-height: 56px; }
+    .bnav-on .main-header.navbar {
+        min-height: 56px;
+        padding: 0 max(6px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+    }
     .bnav-on .mbrand {
         display: inline-flex; align-items: center; gap: 8px; min-width: 0;
         color: var(--cpsu-ink-900); font-weight: 700; font-size: 16px; letter-spacing: -.01em;
@@ -75,8 +79,12 @@
     .bnav-on .content .dataTables_wrapper .row > [class*="col-"] { padding-left: 0; padding-right: 0; }
     .bnav-on .content .dataTables_filter, .bnav-on .content .dataTables_length,
     .bnav-on .content .dataTables_info, .bnav-on .content .dataTables_paginate { text-align: left !important; float: none !important; }
-    .bnav-on .content .dataTables_filter input { width: 100% !important; margin-left: 0 !important; }
-    .bnav-on .content .dataTables_filter label { width: 100%; }
+    .bnav-on .content .dataTables_filter label { display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 8px; }
+    .bnav-on .content .dataTables_filter input { flex: 1 1 auto; min-width: 0; width: auto !important; margin-left: 0 !important; }
+    .bnav-on .content .dataTables_length label { display: inline-flex; align-items: center; gap: 6px; }
+    /* Only the table itself scrolls sideways; search and paging stay put. */
+    .bnav-on .content .dataTables_wrapper { overflow-x: visible; }
+    .bnav-on .content .dataTables_wrapper table.dataTable { margin-top: 4px !important; }
     .bnav-on .content .pagination { flex-wrap: wrap; }
     .bnav-on .content .card { border-radius: 14px; }
     .bnav-on .content .card-header { flex-wrap: wrap; gap: 6px; }
@@ -108,8 +116,72 @@
     .bnav-on #toast-container.toast-bottom-left,
     .bnav-on #toast-container.toast-bottom-center { bottom: calc(var(--bnav-h) + var(--bnav-safe) + 10px); }
 
-    /* The install popup (partials/pwa) sits above the tab bar too. */
+    /* The install popup (partials/pwa) sits above the tab bar, and steps aside for the More sheet. */
     .bnav-on .hrisi { bottom: calc(var(--bnav-h) + var(--bnav-safe) + 10px); }
+    .bsheet-open .hrisi { display: none; }
+
+    /* Leave pages: "Other leave credits" folds away so the page content comes first. */
+    .bnav-on .lv-others-head { justify-content: flex-start; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .bnav-on .lv-others-head::after {
+        content: "\f078"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 11px;
+        margin-left: auto; color: var(--cpsu-ink-400);
+        transition: transform .25s var(--bnav-ease);
+    }
+    .bnav-on .lv-others-head .lv-icon-btn { margin-left: auto; }
+    .bnav-on .lv-others-head:has(.lv-icon-btn)::after { margin-left: 10px; }
+    .bnav-on .lv-profile:not(.is-open) .lv-others-head + .lv-balances { display: none; }
+
+    /* Leave status: folded applications (see partials/mobile-nav). */
+    .bnav-on .timeline.tl-fold { margin-bottom: 10px !important; }
+    .bnav-on .timeline.tl-fold::before { display: none; }
+    .bnav-on .timeline.tl-fold > .time-label,
+    .bnav-on .timeline.tl-fold:not(.tl-open) > :not(.tl-sum) { display: none !important; }
+    .bnav-on .timeline.tl-fold.tl-open::before { display: block; top: 64px; }
+    .bnav-on .tl-sum {
+        display: flex; align-items: center; gap: 10px; width: 100%;
+        margin: 0 0 6px; padding: 12px 14px; border: 1px solid var(--cpsu-line); border-radius: 14px;
+        background: #fff; color: var(--cpsu-ink-900); text-align: left;
+        box-shadow: var(--cpsu-shadow-sm);
+        transition: box-shadow .2s ease, transform .1s ease;
+    }
+    .bnav-on .tl-sum:active { transform: scale(.99); }
+    .bnav-on .tl-open > .tl-sum { border-color: var(--cpsu-green-500); box-shadow: 0 0 0 3px var(--cpsu-green-100); }
+    .bnav-on .tl-sum-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .bnav-on .tl-sum-name { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bnav-on .tl-sum-meta { font-size: 12.5px; color: var(--cpsu-ink-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bnav-on .tl-sum-badge {
+        align-self: flex-start; margin-top: 4px; padding: 2px 8px; border-radius: 999px;
+        background: var(--cpsu-gold-100); color: #8a6100; font-size: 11px; font-weight: 700;
+    }
+    .bnav-on .tl-sum-chev { flex: 0 0 auto; color: var(--cpsu-ink-400); transition: transform .25s var(--bnav-ease); }
+    .bnav-on .tl-open > .tl-sum .tl-sum-chev { transform: rotate(180deg); }
+    .bnav-on .tl-open > :not(.tl-sum) { animation: bnav-drop .25s var(--bnav-ease); }
+
+    /* Timeline cards use the full width on phones. */
+    .bnav-on .timeline > div > .timeline-item { margin-left: 46px; margin-right: 0; }
+    .bnav-on .timeline .timeline-item > .time { float: none; display: block; padding: 8px 12px 0; }
+
+    /* PDS: the section list becomes a row of chips that scrolls sideways. */
+    .bnav-on .pds-nav {
+        display: flex !important; flex-direction: row !important; flex-wrap: nowrap; gap: 8px;
+        overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+        padding: 4px 14px 12px; -webkit-overflow-scrolling: touch;
+    }
+    .bnav-on .pds-nav::-webkit-scrollbar { display: none; }
+    .bnav-on .pds-nav > a {
+        flex: 0 0 auto; scroll-snap-align: start;
+        display: inline-flex !important; align-items: center; gap: 6px;
+        width: auto !important; margin: 0 !important; padding: 8px 12px !important;
+        border-radius: 999px !important; border: 1px solid var(--cpsu-line);
+        background: #fff; white-space: nowrap; font-size: 13px;
+    }
+    .bnav-on .pds-nav > a.is-active { background: var(--cpsu-green-700) !important; border-color: var(--cpsu-green-700); color: #fff !important; }
+    .bnav-on .pds-nav > a.is-active i { color: #fff !important; }
+    .bnav-on .pds-nav .pds-nav-label { white-space: nowrap; }
+    .bnav-on .pds-nav .pds-nav-state { margin-left: 2px; font-size: 12px; }
+    .bnav-on .pds-nav-group { padding-left: 14px; }
+    .bnav-on .lv-profile.is-open .lv-others-head::after { transform: rotate(180deg); }
+    .bnav-on .lv-profile.is-open .lv-balances { animation: bnav-drop .25s var(--bnav-ease); }
 
     /* Page enters with a short rise. */
     .bnav-on .content-wrapper > .content { animation: bnav-page .38s var(--bnav-ease) both; }
@@ -118,7 +190,7 @@
     .bnav {
         display: block;
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 1035;
-        padding: 0 8px var(--bnav-safe);
+        padding: 0 max(8px, env(safe-area-inset-right)) var(--bnav-safe) max(8px, env(safe-area-inset-left));
         background: rgba(255, 255, 255, .94);
         -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
         border-top: 1px solid var(--cpsu-line);

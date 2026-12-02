@@ -143,6 +143,7 @@
         function openSheet() {
             lastFocus = document.activeElement;
             sheet.classList.add('is-open');
+            document.body.classList.add('bsheet-open');
             sheet.setAttribute('aria-hidden', 'false');
             moreBtn.setAttribute('aria-expanded', 'true');
             document.documentElement.style.overflow = 'hidden';
@@ -152,6 +153,7 @@
         function closeSheet() {
             if (!sheet.classList.contains('is-open')) return;
             sheet.classList.remove('is-open');
+            document.body.classList.remove('bsheet-open');
             sheet.setAttribute('aria-hidden', 'true');
             moreBtn.setAttribute('aria-expanded', 'false');
             document.documentElement.style.overflow = '';
@@ -200,18 +202,71 @@
             }, 80);
         });
 
+        // ---------- Leave pages: tap "Other leave credits" to show / hide them ----------
+        document.addEventListener('click', function (e) {
+            var head = phone.matches && e.target.closest('.lv-others-head');
+            if (!head || e.target.closest('button, a')) return;
+            head.closest('.lv-profile').classList.toggle('is-open');
+        });
+
+        // ---------- Leave status: each application folds into a one-line summary ----------
+        // Only when the page lists several; tapping a summary shows the full timeline and its buttons.
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!phone.matches) return;
+            var lines = document.querySelectorAll('.content .tab-content .timeline');
+            if (lines.length < 2) return;
+            lines.forEach(function (tl) {
+                var label = tl.querySelector(':scope > .time-label');
+                if (!label) return;
+                var text = (tl.querySelector('.timeline-body') || tl).innerText || '';
+                var type = (text.match(/TYPE OF LEAVE[^:]*:\s*([^\n]+)/i) || [])[1];
+                var dates = (text.match(/INCLUSIVE DATES?\s*:\s*([^\n]+)/i) || [])[1];
+                var needsAction = [].some.call(tl.querySelectorAll('button, a.btn'), function (b) {
+                    return b.offsetParent !== null && /approve|sign|return/i.test(b.textContent) && !/preview/i.test(b.textContent);
+                });
+                var sum = document.createElement('button');
+                sum.type = 'button';
+                sum.className = 'tl-sum';
+                sum.setAttribute('aria-expanded', 'false');
+                sum.innerHTML = '<span class="tl-sum-text"><span class="tl-sum-name">' + esc(label.textContent.trim()) + '</span>'
+                    + '<span class="tl-sum-meta">' + esc([type, dates].filter(Boolean).map(function (s) { return s.trim(); }).join(' · ') || 'Leave application') + '</span>'
+                    + (needsAction ? '<span class="tl-sum-badge">Needs your action</span>' : '') + '</span>'
+                    + '<i class="fas fa-chevron-down tl-sum-chev" aria-hidden="true"></i>';
+                sum.addEventListener('click', function () {
+                    var open = tl.classList.toggle('tl-open');
+                    sum.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+                tl.insertBefore(sum, tl.firstChild);
+                tl.classList.add('tl-fold');
+            });
+        });
+
+        // ---------- PDS: bring the current section's chip into view ----------
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!phone.matches) return;
+            document.querySelectorAll('.pds-nav > a.is-active').forEach(function (a) {
+                var nav = a.parentElement;
+                var left = a.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+                nav.scrollLeft = left - (nav.clientWidth - a.offsetWidth) / 2;
+            });
+        });
+
         // ---------- Wide tables scroll sideways inside their card ----------
         function wrapTables(root) {
             if (!phone.matches) return;
             (root || document).querySelectorAll('.content table').forEach(function (t) {
-                if (t.closest('.table-responsive, .bnav-scroll, .dataTables_wrapper, .fc, .modal')) return;
+                if (t.closest('.table-responsive, .bnav-scroll, .dataTables_scroll, .fc, .modal')) return;
                 var w = document.createElement('div');
                 w.className = 'bnav-scroll';
                 t.parentNode.insertBefore(w, t);
                 w.appendChild(t);
             });
         }
-        // After DataTables and other plugins have set up their own wrappers.
-        window.addEventListener('load', function () { wrapTables(); });
+        // After DataTables and other plugins have set up their own wrappers,
+        // and again for any DataTable that finishes setting up later.
+        window.addEventListener('load', function () {
+            wrapTables();
+            if (window.jQuery) jQuery(document).on('init.dt', function () { wrapTables(); });
+        });
     })();
 </script>
