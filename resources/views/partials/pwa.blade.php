@@ -1,7 +1,7 @@
 <!-- Installable app (PWA) -->
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 <meta name="theme-color" content="#146a3b">
-<link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
+<link rel="apple-touch-icon" href="{{ asset('app-icons/apple-touch-icon.png') }}">
 {{--
     Install popup: a small card in the corner, like a notification, offered
     whenever this browser profile can install HRIS (Chrome / Edge fire
@@ -11,6 +11,8 @@
     installed app, or while the required setup card (partials/push) is open.
 --}}
 <style>
+    /* Out of the way while a dialog is open; it comes back when the dialog closes. */
+    body.modal-open .hrisi { display: none; }
     .hrisi {
         position: fixed; right: 20px; bottom: 20px; z-index: 19000;
         width: 360px; max-width: calc(100vw - 32px);
@@ -50,7 +52,7 @@
     (function () {
         var SNOOZE_DAYS = 7;
         var SNOOZE_KEY = 'hrisInstallSnoozeUntil';
-        var ICON = @json(asset('icons/icon-192.png'));
+        var ICON = @json(asset('app-icons/icon-192.png'));
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function () {

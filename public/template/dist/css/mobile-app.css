@@ -126,6 +126,8 @@
     .bnav-on .modal-dialog:not(.modal-dialog-centered) { margin: 8px; }
     .bnav-on .modal-content { border-radius: 16px; }
     .bnav-on .modal-footer { flex-wrap: wrap; gap: 6px; }
+    /* While a modal is open the tab bar steps aside (and comes back when it closes). */
+    .bnav-on.modal-open .bnav { transform: translateY(calc(100% + var(--orb) + 8px)); }
 
     /* FullCalendar header on the dashboard. */
     .bnav-on .fc .fc-toolbar { flex-wrap: wrap; gap: 6px; }
@@ -204,8 +206,11 @@
     .bnav-on .lv-profile.is-open .lv-others-head::after { transform: rotate(180deg); }
     .bnav-on .lv-profile.is-open .lv-balances { animation: bnav-drop .25s var(--bnav-ease); }
 
-    /* Page enters with a short rise. */
-    .bnav-on .content-wrapper > .content { animation: bnav-page .38s var(--bnav-ease) both; }
+    /* Page enters with a short rise where page transitions are not supported (they handle it otherwise).
+       No fill mode on purpose: an animation that stays applied makes .content the frame for
+       position:fixed children, which traps Bootstrap modals under their own backdrop. */
+    .bnav-on .content-wrapper > .content { animation: bnav-page .3s var(--bnav-ease); }
+    @supports (view-transition-class: a) { .bnav-on .content-wrapper > .content { animation: none; } }
 
     /* ---------- Bottom tab bar ----------
        The active tab rises into a round button that sits in a wave-shaped dip of the bar;
@@ -245,7 +250,6 @@
     .bnav-orb svg, .bnav-orb i { width: 24px; height: 24px; font-size: 20px; line-height: 24px; text-align: center; }
     .bnav-orb .hi .s { fill-opacity: .28; }
     .bnav-orb.is-pop svg, .bnav-orb.is-pop i { animation: bnav-orb-icon .5s var(--bnav-spring); }
-    .bnav-orb.is-in { animation: bnav-orb-in .5s var(--bnav-spring) both; }
     .bnav-orb.is-none { opacity: 0; pointer-events: none; }
     .bnav.no-anim .bnav-wave, .bnav.no-anim .bnav-orb { transition: none; }
 
@@ -285,7 +289,7 @@
     .bsheet-tile-ico .hi .s, .bsheet-row-ico .hi .s { fill-opacity: .18; }
 
     /* Typing: the bar steps aside for the keyboard. */
-    .bnav-kb .bnav { transform: translateY(110%); }
+    .bnav-kb .bnav { transform: translateY(calc(100% + var(--orb) + 8px)); }
 
     /* ---------- "More" sheet ---------- */
     .bsheet { display: block; position: fixed; inset: 0; z-index: 1040; visibility: hidden; transition: visibility 0s linear .38s; }
@@ -416,10 +420,9 @@
     }
 
     /* ---------- Motion ---------- */
-    @keyframes bnav-page { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes bnav-page { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     @keyframes bnav-tile { to { opacity: 1; transform: none; } }
     @keyframes bnav-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-    @keyframes bnav-orb-in { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
     @keyframes bnav-orb-icon { 0% { transform: translateY(14px) scale(.5); opacity: 0; } 60% { transform: translateY(-2px) scale(1.12); opacity: 1; } 100% { transform: none; } }
 }
 
@@ -428,8 +431,37 @@
     .bnav-track { max-width: 680px; }
 }
 
+/* ---------- Moving between pages ----------
+   Chrome/Edge 126+ and Safari 18.2+: the top and bottom bars stay still, the round
+   button glides to its new tab and only the page content cross-fades.
+   Other browsers simply load the next page. */
+@media (max-width: 767.98px), (max-height: 500px) and (max-width: 991.98px) and (pointer: coarse) {
+    @view-transition { navigation: auto; }
+    .bnav-on .main-header.navbar { view-transition-name: bnav-top; }
+    .bnav-on .bnav { view-transition-name: bnav-bar; }
+    .bnav-on .bnav-orb { view-transition-name: bnav-orb; }
+    ::view-transition-group(bnav-orb) { animation-duration: .45s; animation-timing-function: cubic-bezier(.45, 1.35, .45, 1); }
+    ::view-transition-group(bnav-top), ::view-transition-group(bnav-bar) { animation-duration: .2s; }
+    ::view-transition-old(root) { animation: bnav-vt-out .15s ease-in both; }
+    ::view-transition-new(root) { animation: bnav-vt-in .3s cubic-bezier(.2, .8, .2, 1) .05s both; }
+
+    /* Thin progress line under the top bar while the next page loads. */
+    html.bnav-going .bnav-on .main-header.navbar::after {
+        content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; z-index: 5;
+        transform-origin: 0 50%;
+        background: linear-gradient(90deg, #4ade80, var(--cpsu-green-700, #15803d));
+        border-radius: 0 3px 3px 0;
+        animation: bnav-progress 4s cubic-bezier(.08, .8, .2, 1) both;
+    }
+}
+@keyframes bnav-vt-out { to { opacity: 0; } }
+@keyframes bnav-vt-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes bnav-progress { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
+
 @media (max-width: 767.98px) and (prefers-reduced-motion: reduce),
        (max-height: 500px) and (max-width: 991.98px) and (pointer: coarse) and (prefers-reduced-motion: reduce) {
     .bnav-on .content-wrapper > .content, .bnav-wave, .bnav-orb, .bnav-orb svg, .bnav-orb i, .bnav-ico, .bnav-label, .bsheet, .bsheet-panel, .bsheet-backdrop, .bnav { animation: none !important; transition: none !important; }
     .bsheet-tile { opacity: 1; transform: none; animation: none !important; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+    html.bnav-going .bnav-on .main-header.navbar::after { animation-duration: 0s; transform: scaleX(.9); }
 }

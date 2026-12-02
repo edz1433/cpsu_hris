@@ -167,7 +167,7 @@
         <div class="hs-card">
             <button type="button" class="hs-close" id="hsClose" aria-label="Close"><i class="fas fa-times"></i></button>
             <div class="hs-head">
-                <img src="{{ asset('icons/icon-192.png') }}" alt="">
+                <img src="{{ asset('app-icons/icon-192.png') }}" alt="">
                 <div class="hs-brand">CPSU HRIS<small>Set up this device</small></div>
             </div>
             <ol class="hs-steps" id="hsSteps" aria-label="Setup steps"></ol>

@@ -1,7 +1,7 @@
 // Service worker for the installable HRIS app.
 // Network only: HR pages are never cached. The one cached file is the offline page,
 // shown when the server can't be reached (e.g. Apache stopped or no connection).
-const CACHE = 'hris-offline-v1';
+const CACHE = 'hris-offline-v2';
 const OFFLINE_URL = new URL('offline.html', self.registration.scope).href;
 
 self.addEventListener('install', (event) => {
@@ -34,7 +34,7 @@ self.addEventListener('push', (event) => {
         data = { body: event.data ? event.data.text() : '' };
     }
 
-    const icon = new URL('icons/icon-192.png', self.registration.scope).href;
+    const icon = new URL('app-icons/icon-192.png', self.registration.scope).href;
 
     event.waitUntil(
         self.registration.showNotification(data.title || 'CPSU HRIS', {

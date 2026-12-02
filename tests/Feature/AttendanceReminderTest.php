@@ -134,13 +134,13 @@ class AttendanceReminderTest extends TestCase
 
     public function test_each_of_the_four_punches_gets_a_reminder(): void
     {
-        foreach (['07:55', '12:00', '12:55', '17:00'] as $time) {
+        foreach (['07:55', '12:01', '12:55', '17:00'] as $time) {
             $this->assertSame(1, $this->runAt($time), "at {$time}");
         }
 
         $bodies = array_map(fn ($s) => $s['message']['body'], $this->sent);
         $this->assertStringContainsString('morning schedule starts at 8:00 AM', $bodies[0]);
-        $this->assertStringContainsString('morning schedule ends at 12:00 PM', $bodies[1]);
+        $this->assertStringContainsString('morning schedule ended at 12:00 PM', $bodies[1]);
         $this->assertStringContainsString('afternoon schedule starts at 1:00 PM', $bodies[2]);
         $this->assertStringContainsString('afternoon schedule ends at 5:00 PM', $bodies[3]);
     }
@@ -156,8 +156,36 @@ class AttendanceReminderTest extends TestCase
         $this->dtr('07:40:00', '11:59:00');
 
         $this->assertSame(0, $this->runAt('07:55'));
-        $this->assertSame(0, $this->runAt('12:00'));
+        $this->assertSame(0, $this->runAt('12:01'));
         $this->assertSame(1, $this->runAt('12:55'));
+    }
+
+    public function test_noon_time_out_reminder_comes_one_minute_after_the_morning_ends(): void
+    {
+        $this->assertSame(0, $this->runAt('12:00'));
+        $this->assertSame(1, $this->runAt('12:01'));
+        $this->assertSame('Time to time out', $this->sent[0]['message']['title']);
+    }
+
+    public function test_a_time_out_made_right_at_noon_skips_the_noon_reminder(): void
+    {
+        $this->dtr('07:50:00', '12:00:00');
+
+        $this->assertSame(0, $this->runAt('12:01'));
+    }
+
+    public function test_explain_reports_the_day_without_sending(): void
+    {
+        $this->dtr('07:50:00', null);
+
+        $lines = implode("\n", app(AttendanceReminder::class)->explain(Carbon::parse(self::DAY . ' 12:01')));
+
+        $this->assertStringContainsString('Schedule: 08:00-12:00, 13:00-17:00', $lines);
+        $this->assertMatchesRegularExpression('/07:55\s+morning in:\s+skipped: already punched/', $lines);
+        $this->assertMatchesRegularExpression('/12:01\s+noon out:\s+due now/', $lines);
+        $this->assertMatchesRegularExpression('/12:55\s+afternoon in:\s+upcoming/', $lines);
+        $this->assertStringContainsString('Scheduler last ran the reminders: never', $lines);
+        $this->assertCount(0, $this->sent);
     }
 
     public function test_no_reminder_on_an_approved_leave_day(): void

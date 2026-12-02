@@ -47,6 +47,11 @@
     }
 @endphp
 
+{{-- Start loading a tab's page the moment it is pressed, so it opens faster (Chrome/Edge; ignored elsewhere). --}}
+<script type="speculationrules">
+{"prefetch": [{"where": {"selector_matches": "a.bnav-item, a.bsheet-tile"}, "eagerness": "moderate"}]}
+</script>
+
 <nav class="bnav no-anim" id="bnav" aria-label="Main navigation">
     {{-- Bar background with a wave-shaped dip at x=1500; slid under the active tab. --}}
     <div class="bnav-clip" aria-hidden="true">
@@ -216,17 +221,42 @@
             if (instant) requestAnimationFrame(function () { requestAnimationFrame(function () { bar.classList.remove('no-anim'); }); });
         }
         movePill(activeIndex, true);
-        if (activeIndex >= 0) orb.classList.add('is-in');
         window.addEventListener('resize', function () { movePill(orbAt, true); });
         // The round button acts as the tab it stands for (e.g. closes the menu when it is "More").
         orb.addEventListener('click', function () { if (tabEls[orbAt]) tabEls[orbAt].click(); });
 
         // Tapping a tab slides the button there right away, before the page loads.
+        // Tapping the page you are already on just scrolls back to the top (no reload).
         track.addEventListener('click', function (e) {
             var tab = e.target.closest('a.bnav-item');
             if (!tab || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            if (norm(tab.href) === norm(location.href)) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
             track.querySelectorAll('.bnav-item').forEach(function (t) { t.classList.toggle('is-active', t === tab); });
             movePill(Number(tab.dataset.i));
+        });
+
+        // Progress line under the top bar while the next page loads.
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest('a.bnav-item, a.bsheet-tile, a.mbrand');
+            if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+            if (norm(a.href) === norm(location.href)) return;
+            document.documentElement.classList.add('bnav-going');
+        });
+
+        // Coming back with the Back button (page restored from memory): show it as it was.
+        window.addEventListener('pageshow', function (e) {
+            if (!e.persisted) return;
+            document.documentElement.classList.remove('bnav-going');
+            closeSheet();
+            tabEls.forEach(function (t, i) {
+                t.classList.toggle('is-active', i === activeIndex);
+                t.classList.remove('is-open');
+            });
+            movePill(activeIndex, true);
         });
 
         // ---------- "More" sheet ----------

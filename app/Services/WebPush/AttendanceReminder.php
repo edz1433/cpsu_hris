@@ -23,7 +23,8 @@ use Throwable;
  * punches of a workday gets one reminder:
  *
  *   AM in   LEAD_MINUTES before the morning starts
- *   AM out  when the morning ends
+ *   AM out  NOON_OUT_DELAY minute after the morning ends, so a punch made
+ *           right at noon is already recorded and the reminder is skipped
  *   PM in   LEAD_MINUTES before the afternoon starts
  *   PM out  when the afternoon ends
  *
@@ -36,14 +37,19 @@ class AttendanceReminder
 
     public const LEAD_MINUTES = 5;
 
+    public const NOON_OUT_DELAY = 1;
+
+    // When the scheduler last ran the reminders (shown by attendance:remind --explain).
+    public const HEARTBEAT_KEY = 'attendance-reminder:last-run';
+
     // A reminder whose moment passed less than this long ago is still sent,
     // so one missed or slow scheduler tick does not lose it.
     private const GRACE_MINUTES = 3;
 
     private const SLOTS = [
-        // key => [schedule field, minutes early, title, wording]
+        // key => [schedule field, minutes early (negative = after), title, wording]
         'am_in' => ['mornin', self::LEAD_MINUTES, 'Time to time in', 'Your morning schedule starts at %s. Don\'t forget to time in.'],
-        'am_out' => ['mornout', 0, 'Time to time out', 'Your morning schedule ends at %s. Don\'t forget to time out.'],
+        'am_out' => ['mornout', -self::NOON_OUT_DELAY, 'Time to time out', 'Your morning schedule ended at %s. Don\'t forget to time out.'],
         'pm_in' => ['aftin', self::LEAD_MINUTES, 'Time to time in', 'Your afternoon schedule starts at %s. Don\'t forget to time in.'],
         'pm_out' => ['aftout', 0, 'Time to time out', 'Your afternoon schedule ends at %s. Don\'t forget to time out.'],
     ];
@@ -63,6 +69,7 @@ class AttendanceReminder
 
         $now = ($now ?: now())->copy()->second(0);
         $date = $now->toDateString();
+        Cache::put(self::HEARTBEAT_KEY, now()->toDateTimeString(), 7 * 86400);
 
         $subscriptions = PushSubscription::where('subscriber_type', PushSubscription::TYPE_EMPLOYEE)
             ->get()
@@ -111,6 +118,103 @@ class AttendanceReminder
     }
 
     /**
+     * Read-only report of what run() would do at $now and why, for checking a
+     * server (attendance:remind --explain). Sends nothing and changes nothing.
+     *
+     * @param string|null $only an employee ID number (emp_ID) or username
+     * @return string[] lines to print
+     */
+    public function explain(Carbon $now, ?string $only = null): array
+    {
+        $now = $now->copy()->second(0);
+        $date = $now->toDateString();
+        $lastRun = Cache::get(self::HEARTBEAT_KEY);
+
+        $lines = [
+            'Now: ' . $now->format('Y-m-d H:i') . ' (' . config('app.timezone') . ')',
+            'Push keys configured: ' . (PushSender::enabled() ? 'yes' : 'NO - set VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY, then php artisan config:clear'),
+            'Scheduler last ran the reminders: ' . ($lastRun ?: 'never - the cron for "php artisan schedule:run" is not running'),
+        ];
+
+        $subscriptions = PushSubscription::where('subscriber_type', PushSubscription::TYPE_EMPLOYEE)->get()->groupBy('subscriber_id');
+        $lines[] = 'Employees with notifications turned on: ' . $subscriptions->count();
+
+        $query = Employee::query();
+        if ($only !== null && $only !== '') {
+            $query->where(fn ($q) => $q->where('emp_ID', $only)->orWhere('username', $only));
+        } else {
+            $query->whereIn('id', $subscriptions->keys());
+        }
+        $employees = $query->get();
+
+        if ($employees->isEmpty()) {
+            $lines[] = $only ? "No employee found with ID number or username \"{$only}\"." : 'Nobody to remind yet.';
+
+            return $lines;
+        }
+
+        $officialTimes = OfficialTime::whereIn('empid', $employees->pluck('emp_ID'))->get()->keyBy('empid');
+        $this->primeScheduleOverrides($employees->pluck('emp_ID'), $date);
+
+        foreach ($employees as $employee) {
+            $devices = $subscriptions->get($employee->id, collect())->count();
+            $lines[] = '';
+            $lines[] = "{$employee->emp_ID}  " . trim("{$employee->fname} {$employee->lname}") . "  ({$devices} device(s) with notifications on)";
+
+            if ((int) $employee->stat_1 !== 1) {
+                $lines[] = '  Inactive employee: no reminders.';
+                continue;
+            }
+            if ($devices === 0) {
+                $lines[] = '  No reminders: notifications are not turned on for this account on any device.';
+                $lines[] = '  The employee must sign in on the phone/PC and allow notifications (the HRIS asks after sign-in).';
+                continue;
+            }
+
+            $schedule = $this->officialScheduleForDate($officialTimes->get($employee->emp_ID), $date, $employee->emp_ID);
+            if ($schedule === null) {
+                $lines[] = '  No scheduled hours on ' . $now->format('l, M j') . ': no reminders today.';
+                continue;
+            }
+            $lines[] = '  Schedule: ' . ($schedule['mornin'] ? "{$schedule['mornin']}-{$schedule['mornout']}" : 'no morning')
+                . ', ' . ($schedule['aftin'] ? "{$schedule['aftin']}-{$schedule['aftout']}" : 'no afternoon');
+
+            if ($schedule['mornout'] && $schedule['aftin'] && $schedule['mornout'] > $schedule['aftin']) {
+                $lines[] = "  CHECK THIS SCHEDULE: the morning ends ({$schedule['mornout']}) after the afternoon starts ({$schedule['aftin']}). Fix the employee's official time.";
+            }
+
+            $onLeave = $this->onApprovedLeave($employee->emp_ID, $date);
+            $due = $this->dueSlots($schedule, $date, $now);
+
+            foreach (self::SLOTS as $slot => [$field, $lead]) {
+                if (empty($schedule[$field])) {
+                    continue;
+                }
+                $at = Carbon::parse("{$date} {$schedule[$field]}")->subMinutes($lead);
+
+                if (Cache::has("attendance-reminder:{$employee->id}:{$date}:{$slot}")) {
+                    $state = 'handled by the scheduler (sent, or skipped because already punched / on leave)';
+                } elseif ($onLeave) {
+                    $state = 'skipped: approved leave or CTO today';
+                } elseif ($this->alreadyPunched($employee->emp_ID, $date, $schedule, $slot)) {
+                    $state = 'skipped: already punched';
+                } elseif (in_array($slot, $due, true)) {
+                    $state = 'due now: the next scheduler run sends it';
+                } elseif ($at->gt($now)) {
+                    $state = 'upcoming';
+                } else {
+                    $state = 'MISSED: the scheduler did not run between ' . $at->format('H:i') . ' and ' . $at->copy()->addMinutes(self::GRACE_MINUTES - 1)->format('H:i');
+                }
+
+                $label = ['am_in' => 'morning in', 'am_out' => 'noon out', 'pm_in' => 'afternoon in', 'pm_out' => 'afternoon out'][$slot];
+                $lines[] = sprintf('  %s  %-15s %s', $at->format('H:i'), $label . ':', $state);
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
      * The push for one punch.
      *
      * @return array{title:string, body:string, url:string, tag:string}
@@ -121,7 +225,7 @@ class AttendanceReminder
 
         return [
             'title' => $title,
-            'body' => sprintf($wording, Carbon::createFromFormat('H:i', $schedule[$field])->format('g:i A')),
+            'body' => sprintf($wording, Carbon::parse($schedule[$field])->format('g:i A')),
             'url' => route('dashboard'),
             // Same tag: today's next reminder replaces the previous one on the device.
             'tag' => 'hris-attendance',
