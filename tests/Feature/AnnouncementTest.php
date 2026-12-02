@@ -53,6 +53,7 @@ class AnnouncementTest extends TestCase
             $table->string('role')->default('employee');
             $table->integer('stat_1')->default(1);
             $table->integer('emp_status')->default(1);
+            $table->integer('camp_id')->nullable();
             $table->string('remember_token')->nullable();
             $table->timestamps();
         });
@@ -154,6 +155,94 @@ class AnnouncementTest extends TestCase
         $this->postJson(route('announcements.store'), $this->valid(['camp_id' => 99]))->assertJsonValidationErrors('camp_id');
         $this->postJson(route('announcements.store'), $this->valid(['details' => str_repeat('x', 256)]))->assertJsonValidationErrors('details');
         $this->assertSame(0, Announcement::count());
+    }
+
+    /** Employees on campuses 1 and 2 (one inactive), each with a device, and a fake sender.
+     *  (Test requests run the after-response step themselves, so the push has gone out when they return.) */
+    private function devicesAndFakeSender(): void
+    {
+        (require database_path('migrations/2026_11_17_000001_create_push_subscriptions_table.php'))->up();
+        config()->set('webpush.public_key', 'test-public');
+        config()->set('webpush.private_key', 'test-private');
+        config()->set('cache.default', 'array');
+
+        foreach ([[1, 1, 1], [2, 1, 1], [3, 2, 1], [4, 2, 0]] as [$id, $camp, $active]) {
+            DB::table('employees')->insert(['id' => $id, 'emp_ID' => "E-$id", 'fname' => 'A', 'lname' => 'B', 'camp_id' => $camp, 'stat_1' => $active]);
+            $endpoint = "https://push.example/employee-$id";
+            \App\Models\PushSubscription::create([
+                'subscriber_type' => 'employee', 'subscriber_id' => $id, 'endpoint' => $endpoint,
+                'endpoint_hash' => \App\Models\PushSubscription::hashEndpoint($endpoint), 'public_key' => 'p', 'auth_token' => 'a',
+            ]);
+        }
+
+        $this->pushed = [];
+        $pushed = &$this->pushed;
+        $this->app->instance(\App\Services\WebPush\PushSender::class, new class($pushed) extends \App\Services\WebPush\PushSender {
+            public function __construct(private array &$pushed)
+            {
+            }
+
+            public function send(\Illuminate\Support\Collection $subscriptions, array $message): int
+            {
+                $this->pushed[] = ['endpoints' => $subscriptions->pluck('endpoint')->sort()->values()->all(), 'message' => $message];
+
+                return $subscriptions->count();
+            }
+        });
+    }
+
+    private array $pushed = [];
+
+    private function future(array $override = []): array
+    {
+        $day = now()->addDays(3)->format('Y-m-d');
+
+        return $this->valid($override + ['start' => "$day 08:00", 'end' => "$day 17:00"]);
+    }
+
+    public function test_a_new_announcement_for_all_campuses_reaches_every_active_employee_once(): void
+    {
+        $this->devicesAndFakeSender();
+        $this->actingAs($this->user('Administrator', false), 'web');
+
+        $this->post(route('announcements.store'), $this->future(['show_time' => 1]))->assertSessionHas('success', 'Announcement added. Employees are being notified.');
+
+        $this->assertCount(1, $this->pushed);
+        $this->assertSame(['https://push.example/employee-1', 'https://push.example/employee-2', 'https://push.example/employee-3'], $this->pushed[0]['endpoints']);
+        $message = $this->pushed[0]['message'];
+        $this->assertSame('Announcement: DTR submission deadline (Regular Employees)', $message['title']);
+        $this->assertSame(now()->addDays(3)->format('M j, Y') . ' · 8:00 AM – 5:00 PM — for May', $message['body']);
+
+        // Editing it, or hiding and showing it again, does not send it again.
+        $item = Announcement::firstOrFail();
+        $this->put(route('announcements.update', $item), $this->future(['title' => 'Edited']));
+        $this->patch(route('announcements.toggle', $item));
+        $this->patch(route('announcements.toggle', $item));
+        $this->assertCount(1, $this->pushed);
+    }
+
+    public function test_a_campus_announcement_reaches_only_that_campus(): void
+    {
+        $this->devicesAndFakeSender();
+        $this->actingAs($this->user('Administrator', false), 'web');
+
+        $this->post(route('announcements.store'), $this->future(['camp_id' => 2]));
+
+        $this->assertSame(['https://push.example/employee-3'], $this->pushed[0]['endpoints']); // not campus 1, not the inactive one
+    }
+
+    public function test_hidden_or_ended_announcements_are_not_pushed_until_published(): void
+    {
+        $this->devicesAndFakeSender();
+        $this->actingAs($this->user('Administrator', false), 'web');
+
+        $this->post(route('announcements.store'), $this->future(['status' => 0]));
+        $this->post(route('announcements.store'), $this->valid(['start' => '2020-01-01 08:00', 'end' => '2020-01-01 17:00']));
+        $this->assertCount(0, $this->pushed);
+
+        // Publishing the hidden one sends it.
+        $this->patch(route('announcements.toggle', Announcement::where('status', 0)->first()));
+        $this->assertCount(1, $this->pushed);
     }
 
     public function test_states_follow_the_dates(): void

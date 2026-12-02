@@ -128,6 +128,12 @@
                                     <span>Visible to employees</span>
                                 </label>
                             </div>
+                            @unless($isEdit)
+                                <small class="lv-muted d-block mt-2">
+                                    <i class="fas fa-bell"></i>
+                                    When it's visible, the employees it's for (everyone, or that campus only) get a push notification.
+                                </small>
+                            @endunless
                         </div>
 
                         <button type="submit" class="dtr-generate w-100">

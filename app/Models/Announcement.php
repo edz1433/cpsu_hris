@@ -79,6 +79,29 @@ class Announcement extends Model
         return 'ongoing';
     }
 
+    /**
+     * The date / time as employees should see it, following show_date and
+     * show_time: "Dec 9, 2026", "Dec 9, 2026 · 8:00 AM – 5:00 PM", "8:00 AM – 5:00 PM", or "".
+     */
+    public function displayWhen(): string
+    {
+        if (!$this->start || !$this->end) {
+            return '';
+        }
+
+        $date = '';
+        if ($this->show_date) {
+            $date = $this->start->isSameDay($this->end)
+                ? $this->start->format('M j, Y')
+                : ($this->start->year === $this->end->year
+                    ? $this->start->format('M j') . ' – ' . $this->end->format('M j, Y')
+                    : $this->start->format('M j, Y') . ' – ' . $this->end->format('M j, Y'));
+        }
+        $time = $this->show_time ? $this->start->format('g:i A') . ' – ' . $this->end->format('g:i A') : '';
+
+        return implode(' · ', array_filter([$date, $time]));
+    }
+
     /** "Jun 9, 2025 · 8:00 AM – 5:00 PM", "Jan 22 – Feb 13, 2026", ... */
     public function scheduleLabel(): string
     {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Announcement;
 use App\Models\Campus;
+use App\Services\WebPush\AnnouncementPush;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -46,14 +47,25 @@ class AnnouncementController extends Controller
 
     public function store(Request $request)
     {
-        Announcement::create($this->validated($request));
+        $announcement = Announcement::create($this->validated($request));
 
-        return redirect()->route('announcements.index')->with('success', 'Announcement added.');
+        // Visible and not over yet: its employees get a push.
+        AnnouncementPush::announce($announcement);
+        $pushed = (int) $announcement->status === 1 && $announcement->state() !== 'ended';
+
+        return redirect()->route('announcements.index')
+            ->with('success', $pushed ? 'Announcement added. Employees are being notified.' : 'Announcement added.');
     }
 
     public function update(Request $request, Announcement $announcement)
     {
+        $wasHidden = (int) $announcement->status !== 1;
         $announcement->update($this->validated($request));
+
+        // Edits don't notify again; only a hidden one being published does.
+        if ($wasHidden) {
+            AnnouncementPush::announce($announcement);
+        }
 
         return redirect()->route('announcements.index')->with('success', 'Announcement updated.');
     }
@@ -62,6 +74,11 @@ class AnnouncementController extends Controller
     public function toggle(Announcement $announcement)
     {
         $announcement->update(['status' => (int) $announcement->status === 1 ? 0 : 1]);
+
+        // Shown for the first time: notify (AnnouncementPush sends each announcement once).
+        if ((int) $announcement->status === 1) {
+            AnnouncementPush::announce($announcement);
+        }
 
         return back()->with('success', (int) $announcement->status === 1 ? 'Announcement is visible again.' : 'Announcement hidden.');
     }
