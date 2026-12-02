@@ -244,11 +244,30 @@
             </script>
         @endif
 
+        <style>
+            /* Data Privacy: small close button that stays in the top-right corner while the text scrolls. */
+            #dataPrivacyModal .dp-close {
+                position: sticky; top: 10px; z-index: 2;
+                align-self: flex-end; margin: 10px 10px -46px 0;
+                display: flex; align-items: center; justify-content: center;
+                width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+                background: rgba(241, 245, 243, .92); color: #44544c; cursor: pointer;
+                box-shadow: 0 1px 3px rgba(16, 40, 28, .15);
+                transition: background-color .15s ease, transform .15s ease;
+            }
+            #dataPrivacyModal .dp-close:hover { background: #e3eae6; }
+            #dataPrivacyModal .dp-close:active { transform: scale(.92); }
+            #dataPrivacyModal .dp-close:focus-visible { outline: 2px solid #16a34a; outline-offset: 2px; }
+            #dataPrivacyModal .dp-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+        </style>
         <div id="dataPrivacyModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="dataPrivacyModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg" role="document">
                 <div class="modal-content shadow">
+                    <button type="button" class="dp-close" data-dismiss="modal" aria-label="Close">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
                     <div class="modal-body px-4 py-3">
-                        @include('data-privacy') 
+                        @include('data-privacy')
                     </div>
 
                     <div class="modal-footer justify-content-between px-4 py-3">
