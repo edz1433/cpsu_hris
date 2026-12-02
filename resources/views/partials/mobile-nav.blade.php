@@ -32,6 +32,7 @@
         ['officeList', [], 'offices', 'slate', 'Offices'],
         ['drive', [], 'spms', 'violet', 'SPMS'],
         ['eventIndex', [], 'events', 'rose', 'Events'],
+        ['announcements.index', [], 'jobs', 'amber', 'Notices'],
         ['appList', [], 'careers', 'indigo', 'Applicants'],
         ['jlist', [], 'jobs', 'indigo', 'Jobs'],
         ['eteEvaluationList', [], 'ete', 'indigo', 'ETE'],

@@ -5,6 +5,7 @@ use App\Http\Middleware\NoCacheMiddleware;
 use App\Http\Controllers\LoginAuthController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MasterController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\TirednessController;
 use App\Http\Controllers\OfficeController;
@@ -389,6 +390,16 @@ Route::group(['middleware' => ['login_auth', NoCacheMiddleware::class]], functio
         Route::post('/upload-signature/{id?}', [PdsController::class, 'uploadSignature'])->name('uploadSignature');
     });
     
+    // Announcements (Administrators; HR Administrators when granted in User Management)
+    Route::prefix('announcements')->middleware('page.access:announcements')->group(function() {
+        Route::get('/', [AnnouncementController::class, 'index'])->name('announcements.index');
+        Route::post('/', [AnnouncementController::class, 'store'])->name('announcements.store');
+        Route::get('/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('announcements.edit');
+        Route::put('/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+        Route::patch('/{announcement}/visibility', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
+        Route::delete('/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+    });
+
     // Office
     Route::prefix('office')->middleware('page.access:offices')->group(function() {
         Route::get('/', [OfficeController::class, 'officeList'])->name('officeList');

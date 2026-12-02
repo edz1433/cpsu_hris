@@ -16,7 +16,9 @@
         'leave' => 'Leave credits, approvals and history',
         'kiosk' => 'HR kiosk app',
         'contracts' => 'Contract of service periods',
+        'announcements' => 'Deadlines and notices for employees',
     ];
+    $pageRoles = \App\Models\User::PAGE_ROLES;
     $editAccess = $isEdit ? array_map('trim', explode(',', (string) $uEdit->access)) : [];
     $editUser = $isEdit ? $uEdit : null;
     $oldAccess = old('access');
@@ -133,11 +135,14 @@
                                         </label>
                                         @continue
                                     @endif
-                                    <label class="um-access-item">
+                                    <label class="um-access-item" @isset($pageRoles[$key]) data-roles="{{ implode('|', $pageRoles[$key]) }}" @endisset>
                                         <input type="checkbox" name="access[{{ $index }}]" value="1" id="access{{ $index }}" {{ $isChecked($index) ? 'checked' : '' }}>
                                         <span>
                                             <b>{{ $label }}</b>
                                             <small>{{ $pageHints[$key] ?? '' }}</small>
+                                            @isset($pageRoles[$key])
+                                                <small class="um-role-note" style="display:block;color:#b45309;font-weight:600;">{{ implode(' and ', array_map(fn ($r) => $r . 's', $pageRoles[$key])) }} only</small>
+                                            @endisset
                                         </span>
                                     </label>
                                 @endforeach
@@ -216,8 +221,21 @@
     </div>
 </div>
 <script>
+    // Pages only some roles can have (e.g. Announcements): greyed out and unticked for other roles.
+    function applyRoleLimits() {
+        var role = document.getElementById('roleSelect').value;
+        document.querySelectorAll('.um-access-item[data-roles]').forEach(function (item) {
+            var allowed = !role || item.getAttribute('data-roles').split('|').indexOf(role) !== -1;
+            var box = item.querySelector('input[type="checkbox"]');
+            box.disabled = !allowed;
+            if (!allowed) box.checked = false;
+            item.classList.toggle('is-locked', !allowed);
+        });
+    }
+
     // Called by the Role dropdown: Administrators get every page.
     function updateCheckboxes() {
+        applyRoleLimits();
         var isAdmin = document.getElementById('roleSelect').value === 'Administrator';
         document.getElementById('adminNote').style.display = isAdmin ? 'block' : 'none';
         if (isAdmin) {
@@ -243,6 +261,7 @@
     });
 
     document.getElementById('adminNote').style.display = document.getElementById('roleSelect').value === 'Administrator' ? 'block' : 'none';
+    applyRoleLimits();
     syncToggleLabel();
 </script>
 @endsection

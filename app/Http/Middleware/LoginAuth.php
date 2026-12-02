@@ -29,7 +29,7 @@ class LoginAuth
             // accounts are kept out here. Their own profile edits under employees/*
             // stay open and are limited to their own record by own.records.
             if ($request->is(
-                'user', 'user/*', 'users', 'users/*', 'office', 'office/*', 'employees', 'employees/*',
+                'user', 'user/*', 'users', 'users/*', 'office', 'office/*', 'announcements', 'announcements/*', 'employees', 'employees/*',
                 'leaves', 'leaves/*', 'leave/status/*', 'leave/history/*', 'leave/leave-wpay', 'leave/leaves-report',
                 'leave/cacelLeave/*', 'leave/undo', 'leave/undo/*',
                 'tardiness', 'tardiness/*', 'pending', 'pending/*', 'career', 'career/*',

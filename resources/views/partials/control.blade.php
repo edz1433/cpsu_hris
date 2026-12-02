@@ -121,6 +121,15 @@
         </li>
         @endif
 
+        @if($isWebUser && $navUser->canAccessPage('announcements'))
+        <li class="nav-item">
+            <a href="{{ route('announcements.index') }}" class="nav-link text-success1 {{ request()->is('announcements*') ? 'active' : '' }}">
+                <i class="pt-1 nav-icon fas fa-bullhorn"></i>
+                <p>Announcements</p>
+            </a>
+        </li>
+        @endif
+
         @if($canAccessCareers)
         <li class="nav-item has-treeview {{ request()->is('career*') || request()->is('applications*') || request()->is('ete*') || request()->is('interview*') ? 'menu-open' : '' }}">
             <a href="#" class="nav-link text-success1 {{ request()->is('career*') || request()->is('applications*') || request()->is('ete*') || request()->is('interview*') ? 'active' : '' }}">

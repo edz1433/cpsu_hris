@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Office;
 use App\Models\Employee;
+use App\Services\WebPush\OfficeLeadershipPush;
 
 class OfficeController extends Controller
 {
@@ -50,14 +51,17 @@ class OfficeController extends Controller
             }
             else
             {
-                $query = Office::insert([
+                $officeId = Office::insertGetId([
                     'office_name'=>$request->input('OfficeName'),
                     'office_abbr'=>$request->input('OfficeAbbreviation'),
                     'office_head_id'=>$request->input('office_head_id'),
                     'oic_id'=>$request->input('oic_id'),
                     'group_by'=> '0',
                 ]);
-                
+
+                // Tell the new head / OIC (push only).
+                OfficeLeadershipPush::announce($officeId);
+
                 return redirect()->back()->with('success', 'Office Added Successfully'); 
             }
         }
@@ -103,7 +107,11 @@ class OfficeController extends Controller
                     'oic_id'=>$request->input('oic_id'),
                     'group_by'=>'0',
                 ];
+                $before = OfficeLeadershipPush::snapshot($request->oid);
                 DB::table('dbcpsupms.offices')->where('id', $request->oid)->update($update);
+
+                // New head or OIC: tell them, the previous ones and the office (push only).
+                OfficeLeadershipPush::announce($request->oid, $before);
 
                 return redirect()->back()->with('success', 'Office Updated Successfully');
             }

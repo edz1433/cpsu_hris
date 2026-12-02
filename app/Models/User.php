@@ -64,6 +64,13 @@ class User extends Authenticatable
         'leave' => [7, 'Leave'],
         'kiosk' => [8, 'Kiosk'],
         'contracts' => [9, 'Contracts'],
+        'announcements' => [10, 'Announcements'],
+    ];
+
+    // Roles that can be given a page at all (any other role is refused even if ticked).
+    // Pages not listed here can be given to every role.
+    public const PAGE_ROLES = [
+        'announcements' => ['Administrator', 'HR Administrator'],
     ];
 
     public function hasRole($role)
@@ -87,6 +94,10 @@ class User extends Authenticatable
         // with Administrators. Many HR accounts have this flag set from before it
         // did anything, so honouring it would quietly hand them the switch.
         if ($index === null || $page === 'settings') {
+            return false;
+        }
+
+        if (isset(self::PAGE_ROLES[$page]) && !in_array($this->role, self::PAGE_ROLES[$page], true)) {
             return false;
         }
 

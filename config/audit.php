@@ -75,6 +75,7 @@ return [
         'employees' => 'employees',
         'pds' => 'pds',
         'office' => 'offices',
+        'announcements' => 'announcements',
         'career' => 'careers',
         'ete' => 'evaluations',
         'interview' => 'interviews',

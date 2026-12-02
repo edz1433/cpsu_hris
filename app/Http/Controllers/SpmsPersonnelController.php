@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Employee;
 use App\Models\Office;
+use App\Services\WebPush\OfficeLeadershipPush;
 use App\Models\SpmsPersonnel;
 use App\Models\PrSetting;
 
@@ -156,9 +157,11 @@ class SpmsPersonnelController extends Controller
             ]);
 
             if ($category == 4) {
+                $before = OfficeLeadershipPush::snapshot($offCollId);
                 Office::where('id', $offCollId)->update([
                     'office_head_id' => $empid,
                 ]);
+                OfficeLeadershipPush::announce($offCollId, $before);
             }
         }
 
@@ -253,9 +256,11 @@ class SpmsPersonnelController extends Controller
 
             // Update office head if category is 4
             if ($category == 4) {
+                $before = OfficeLeadershipPush::snapshot($offCollId);
                 Office::where('id', $offCollId)->update([
                     'office_head_id' => $empid,
                 ]);
+                OfficeLeadershipPush::announce($offCollId, $before);
             }
         }
 
