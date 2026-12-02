@@ -46,6 +46,13 @@ class CheckPush extends Command
         $problems += $this->check($key !== false, 'OpenSSL can make encryption keys (prime256v1)', self::OPENSSL_FIX);
         $problems += $this->check(extension_loaded('curl'), 'PHP curl extension', 'Install/enable php-curl.');
         $problems += $this->check(extension_loaded('mbstring'), 'PHP mbstring extension', 'Install/enable php-mbstring.');
+        if (!extension_loaded('bcmath') && !extension_loaded('gmp')) {
+            $this->line('  <comment>WARN</comment> PHP bcmath / gmp extension (recommended)');
+            $this->line('         Sending works without it, but is slower with many devices. Install one, e.g. "dnf install php-bcmath",');
+            $this->line('         then restart the web server (systemctl restart php-fpm / httpd).');
+        } else {
+            $this->line('  <info>OK</info>   PHP bcmath / gmp extension');
+        }
 
         $devices = $this->devices();
         $this->newLine();
@@ -159,6 +166,8 @@ class CheckPush extends Command
 
         return match (true) {
             str_contains($text, 'local key') => self::OPENSSL_FIX,
+            str_contains($text, 'gmp or bcmath') => 'Old HRIS code stopped on a harmless notice. Update HRIS (git pull, php artisan optimize:clear) and try again.',
+            str_starts_with($text, 'could not send') => 'HRIS stopped before contacting the push service; the message above says why. See storage/logs/laravel.log.',
             $r['removed'] => 'This link was dead (app removed, permission turned off, or made with old keys) and was deleted. The device re-links itself the next time HRIS is opened on it.',
             str_contains($text, 'badjwttoken') || str_contains($text, 'jwt') => 'Apple rejected the server\'s signature: check VAPID_SUBJECT (mailto:...), that the keys in .env are a matching pair, and the server clock.',
             $r['status'] === 413 => 'The message was too large.',
