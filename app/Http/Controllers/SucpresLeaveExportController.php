@@ -30,13 +30,24 @@ class SucpresLeaveExportController extends Controller
     {
     }
 
-    // Same rows as the SUCPRES filter of the pending list, oldest last like the list.
+    // Applications where the President's signature is the only one left:
+    // the employee and HRMO signed, and status 3 means the supervisor (or the
+    // OIC, who leaves sup_sign empty) approved. Leaves the President already
+    // signed (reopened with "Undo Complete Status") or that were disapproved
+    // and reopened are left out.
     private function sucpresQuery()
     {
         return LeaveApplication::query()
             ->join('employees as emp', 'emp.emp_ID', '=', 'leave_applications.empid')
             ->where('leave_applications.status', 3)
-            ->whereIn('leave_applications.history', [0, 1]);
+            ->whereIn('leave_applications.history', [0, 1])
+            ->where('leave_applications.emp_esign', 2)
+            ->where('leave_applications.hr_sign', 2)
+            ->where('leave_applications.remarks_stat', 0)
+            ->where(function ($query) {
+                $query->whereNull('leave_applications.pres_sign')
+                    ->orWhere('leave_applications.pres_sign', '!=', 2);
+            });
     }
 
     private function authorizeAdmin(): void
