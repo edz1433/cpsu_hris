@@ -73,7 +73,18 @@ class LeaveFrontPageRenderer
 
         File::ensureDirectoryExists($dir);
 
-        $pdf = $this->render($leave);
+        try {
+            $pdf = $this->render($leave);
+        } catch (\Throwable $e) {
+            // Retry the way the single-form preview renders it: signatures as
+            // uploaded and the whole font. Slower and larger, but it is what
+            // already works for this form on screen.
+            try {
+                $pdf = $this->render($leave, true);
+            } catch (\Throwable $second) {
+                throw $e;
+            }
+        }
 
         // Drop the copies made for earlier versions of this leave.
         foreach (glob($dir . DIRECTORY_SEPARATOR . $leave->id . '-*.pdf') ?: [] as $old) {
@@ -88,7 +99,19 @@ class LeaveFrontPageRenderer
             @unlink($tmp);
         }
 
+        if (!is_file($path)) {
+            throw new \RuntimeException('Could not save the generated page in ' . $dir . '.');
+        }
+
         return $path;
+    }
+
+    /** Forgets the saved page of this leave, so the next pathFor() renders it again. */
+    public function forget(LeaveApplication $leave): void
+    {
+        foreach (glob($this->cacheDir() . DIRECTORY_SEPARATOR . $leave->id . '-*.pdf') ?: [] as $file) {
+            @unlink($file);
+        }
     }
 
     /**
@@ -106,7 +129,11 @@ class LeaveFrontPageRenderer
         return md5(serialize($attributes) . '|' . optional($leave->office)->office_name . '|' . @filemtime($template));
     }
 
-    private function render(LeaveApplication $leave): string
+    /**
+     * @param bool $plain Render like the single-form preview: signatures as
+     *                    uploaded and no font subsetting.
+     */
+    private function render(LeaveApplication $leave, bool $plain = false): string
     {
         $form = clone $leave;
 
@@ -117,7 +144,7 @@ class LeaveFrontPageRenderer
             'president_esign' => 'president',
             'hr_esign' => 'hr',
         ] as $column => $owner) {
-            $form->{$column} = $this->signature($form->{$owner}, $form->{$column});
+            $form->{$column} = $this->signature($form->{$owner}, $form->{$column}, !$plain);
         }
 
         $view = $form->isCto() ? 'leaves.generate-cto' : 'leaves.generate-leave';
@@ -129,7 +156,7 @@ class LeaveFrontPageRenderer
         ]))->setPaper(self::PAPER, 'portrait');
 
         // Embed only the glyphs used: about 80 KB a page instead of 2 MB.
-        $pdf->getDomPDF()->getOptions()->setIsFontSubsettingEnabled(true);
+        $pdf->getDomPDF()->getOptions()->setIsFontSubsettingEnabled(!$plain);
 
         return $pdf->output();
     }
@@ -151,16 +178,19 @@ class LeaveFrontPageRenderer
         ));
     }
 
-    private function signature($employeeId, $encrypted): ?string
+    private function signature($employeeId, $encrypted, bool $shrink = true): ?string
     {
         if (!$encrypted) {
             return null;
         }
 
-        $key = $employeeId . '|' . md5($encrypted);
+        $key = $employeeId . '|' . md5($encrypted) . '|' . (int) $shrink;
         if (!array_key_exists($key, $this->signatures)) {
             try {
-                $png = $this->shrink(Crypt::decrypt($encrypted));
+                $png = Crypt::decrypt($encrypted);
+                if ($shrink) {
+                    $png = $this->shrink($png);
+                }
                 $this->signatures[$key] = 'data:image/png;base64,' . base64_encode($png);
             } catch (\Throwable $e) {
                 $this->signatures[$key] = null;

@@ -105,7 +105,7 @@
                     <button type="button" id="btnSucpresConsolidated"
                         class="btn btn-danger btn-sm m-2 {{ ($type == 1 && (string) $cat === '3') ? '' : 'd-none' }}"
                         style="float: right;" title="Download page 1 of every leave application waiting for the SUC President">
-                        <i class="fas fa-file-pdf mr-1"></i> Consolidated Report
+                        <i class="fas fa-file-pdf mr-1"></i> Download all
                     </button>
                     @endif
                     <div class="input-group input-group-sm m-2" style="width: 20%; flex: 0 0 auto; margin-left: 1rem; float: right;">
@@ -439,7 +439,6 @@
                 for (let i = 0; i < ids.length; i += CHUNK) chunks.push(ids.slice(i, i + CHUNK));
 
                 let done = 0;
-                const failed = [];
                 setProgress(0, ids.length, 'Generating 0 of ' + ids.length + ' leave applications...');
 
                 let next = 0;
@@ -451,7 +450,6 @@
                             try { res = await post(urls.prepare, { ids: chunk }); }
                             catch (xhr) { if (attempt === 2) throw xhr; }
                         }
-                        (res.failed || []).forEach(f => failed.push(f));
                         done += chunk.length;
                         setProgress(done, ids.length, 'Generating ' + done + ' of ' + ids.length + ' leave applications...');
                     }
@@ -463,10 +461,13 @@
                 const merged = await post(urls.merge, { ids: ids });
                 if (cancelled) return;
 
-                (merged.failed || []).forEach(f => { if (!failed.includes(f)) failed.push(f); });
                 setProgress(1, 1, 'Done: ' + merged.pages + ' leave application(s). Your download has started.');
+                // The merge retries every form, so its list is what is missing from the PDF.
+                const failed = merged.failed || [];
                 if (failed.length) {
-                    $('#sucpresExportError').text('Could not generate: ' + failed.join(', '));
+                    const box = $('#sucpresExportError').empty()
+                        .append($('<div class="font-weight-bold">').text('Not included (' + failed.length + '), could not be generated:'));
+                    failed.forEach(f => box.append($('<div>').text('#' + f.transnum + (f.reason ? ': ' + f.reason : ''))));
                 }
                 window.location.href = merged.url;
             } catch (xhr) {

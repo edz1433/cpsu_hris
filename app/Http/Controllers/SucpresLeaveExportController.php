@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use App\Support\DedupFpdi;
+use setasign\Fpdi\PdfParser\StreamReader;
 
 /**
  * Consolidated download of the leave applications waiting for the SUC
@@ -90,8 +91,7 @@ class SucpresLeaveExportController extends Controller
             try {
                 $this->renderer->pathFor($leave);
             } catch (\Throwable $e) {
-                report($e);
-                $failed[] = $leave->transnum ?: $leave->id;
+                $failed[] = $this->failure($leave, $e);
             }
         }
 
@@ -142,15 +142,22 @@ class SucpresLeaveExportController extends Controller
             }
             try {
                 // Rendered already by "prepare"; anything changed since is rendered now.
-                $pdf->setSourceFile($this->renderer->pathFor($leave));
-                $template = $pdf->importPage(1); // page 1 of the form only
+                try {
+                    $pdf->setSourceFile($this->source($this->renderer->pathFor($leave)));
+                    $template = $pdf->importPage(1); // page 1 of the form only
+                } catch (\Throwable $e) {
+                    // A saved page that cannot be read (cut short, damaged):
+                    // render it again once.
+                    $this->renderer->forget($leave);
+                    $pdf->setSourceFile($this->source($this->renderer->pathFor($leave)));
+                    $template = $pdf->importPage(1);
+                }
                 $size = $pdf->getTemplateSize($template);
                 $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
                 $pdf->useTemplate($template);
                 $pages++;
             } catch (\Throwable $e) {
-                report($e);
-                $failed[] = $leave->transnum ?: $leave->id;
+                $failed[] = $this->failure($leave, $e);
             }
         }
 
@@ -190,6 +197,42 @@ class SucpresLeaveExportController extends Controller
 
         return response()->download($path, $name, ['Content-Type' => 'application/pdf'])
             ->deleteFileAfterSend(true);
+    }
+
+    /**
+     * The page, read into memory. FPDI keeps every source open until the PDF
+     * is written: by path that is one open file per form, and 1000 forms run
+     * into the open-files limit. A new stream also stops FPDI reusing its
+     * reader of a damaged file when that file is rendered again.
+     */
+    private function source(string $path): StreamReader
+    {
+        $content = @file_get_contents($path);
+        if ($content === false || $content === '') {
+            throw new \RuntimeException('The generated page could not be read.');
+        }
+
+        return StreamReader::createByString($content);
+    }
+
+    /**
+     * Logs a form that could not be generated and describes it for the
+     * screen: its number and the reason, so it can be looked into.
+     */
+    private function failure(LeaveApplication $leave, \Throwable $e): array
+    {
+        $transnum = (string) ($leave->transnum ?: $leave->id);
+
+        report(new \RuntimeException(
+            "SUCPRES consolidated report: leave application {$transnum} (id {$leave->id}) could not be generated: " . $e->getMessage(),
+            0,
+            $e
+        ));
+
+        return [
+            'transnum' => $transnum,
+            'reason' => Str::limit(trim(preg_replace('/\s+/', ' ', $e->getMessage())), 180),
+        ];
     }
 
     // Exports never downloaded are removed after an hour.
