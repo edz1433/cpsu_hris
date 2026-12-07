@@ -33,6 +33,7 @@ use App\Http\Controllers\LeaveCreditController;
 use App\Http\Controllers\LeaveApplicationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PendingController;
+use App\Http\Controllers\SucpresLeaveExportController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\OpcrController;
 use App\Http\Controllers\DpcrController;
@@ -303,6 +304,11 @@ Route::group(['middleware' => ['login_auth', NoCacheMiddleware::class]], functio
     Route::prefix('pending')->group(function(){
         Route::get('/president-options', [LeavePresidentAssignmentController::class, 'options'])->name('pending.president-options');
         Route::post('/leave/{leaveApplication}/president', [LeavePresidentAssignmentController::class, 'update'])->name('pending.leave-president.update');
+        // Consolidated SUCPRES download; declared before the /{type}/{cat?} catch-all.
+        Route::get('/sucpres-export/ids', [SucpresLeaveExportController::class, 'ids'])->name('pending.sucpres-export.ids');
+        Route::post('/sucpres-export/prepare', [SucpresLeaveExportController::class, 'prepare'])->name('pending.sucpres-export.prepare');
+        Route::post('/sucpres-export/merge', [SucpresLeaveExportController::class, 'merge'])->name('pending.sucpres-export.merge');
+        Route::get('/sucpres-export/download/{token}', [SucpresLeaveExportController::class, 'download'])->name('pending.sucpres-export.download');
         Route::get('/{type}/{cat?}', [PendingController::class, 'readPending'])->name('readPending');
         Route::post('/undo/{id?}', [PendingController::class, 'leaveUndo'])->name('pendingLeaveUndo');
     });

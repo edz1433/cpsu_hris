@@ -101,6 +101,13 @@
                 </div>
             </div>
                 <div class="card-body table-responsive p-0" style="height: 500px;" id="pendingTableContainer">
+                    @if(auth()->guard('web')->check())
+                    <button type="button" id="btnSucpresConsolidated"
+                        class="btn btn-danger btn-sm m-2 {{ ($type == 1 && (string) $cat === '3') ? '' : 'd-none' }}"
+                        style="float: right;" title="Download page 1 of every leave application waiting for the SUC President">
+                        <i class="fas fa-file-pdf mr-1"></i> Consolidated Report
+                    </button>
+                    @endif
                     <div class="input-group input-group-sm m-2" style="width: 20%; flex: 0 0 auto; margin-left: 1rem; float: right;">
                         <input type="text" name="table_search" id="pendingSearchInput" class="form-control float-right" placeholder="Search" autocomplete="off">
                         <div class="input-group-append">
@@ -165,6 +172,28 @@
                 <button type="submit" class="btn btn-success" id="leavePresidentSave">Save</button>
             </div>
         </form>
+    </div>
+</div>
+@endif
+@if(auth()->guard('web')->check())
+<div class="modal fade" id="sucpresExportModal" tabindex="-1" role="dialog" aria-labelledby="sucpresExportModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h5 class="modal-title" id="sucpresExportModalLabel"><i class="fas fa-file-pdf"></i> SUCPRES Consolidated Report</h5>
+            </div>
+            <div class="modal-body">
+                <p id="sucpresExportStatus" class="mb-2">Getting the leave applications...</p>
+                <div class="progress mb-2" style="height: 18px;">
+                    <div id="sucpresExportBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%">0%</div>
+                </div>
+                <small class="text-muted d-block">Page 1 of each leave application, in one PDF. Forms generated before are reused, so the next download is faster.</small>
+                <div id="sucpresExportError" class="text-danger small mt-2" role="alert"></div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-secondary btn-sm" id="sucpresExportClose">Cancel</button>
+            </div>
+        </div>
     </div>
 </div>
 @endif
@@ -353,6 +382,118 @@
         });
     }
 
+    // The consolidated report is for the SUCPRES filter only.
+    function toggleSucpresButton() {
+        $('#btnSucpresConsolidated').toggleClass('d-none', !(String(pendingState.type) === '1' && String(pendingState.cat) === '3'));
+    }
+
+    @if(auth()->guard('web')->check())
+    // Consolidated SUCPRES report: page 1 of every leave application waiting
+    // for the SUC President, in one PDF. The server renders the forms in small
+    // chunks, several at a time, then joins them; forms already rendered and
+    // unchanged since are reused.
+    document.addEventListener('DOMContentLoaded', function () {
+        const CHUNK = 20;        // forms per request
+        const PARALLEL = 4;      // requests at a time
+        const csrf = @json(csrf_token());
+        const urls = {
+            ids: @json(route('pending.sucpres-export.ids')),
+            prepare: @json(route('pending.sucpres-export.prepare')),
+            merge: @json(route('pending.sucpres-export.merge')),
+        };
+        let cancelled = false;
+        let running = false;
+
+        function setProgress(done, total, text) {
+            const pct = total ? Math.round(done * 100 / total) : 0;
+            $('#sucpresExportBar').css('width', pct + '%').text(pct + '%');
+            $('#sucpresExportStatus').text(text);
+        }
+
+        function post(url, data) {
+            return $.ajax({ url: url, method: 'POST', data: Object.assign({ _token: csrf }, data), dataType: 'json' });
+        }
+
+        function errorText(xhr, fallback) {
+            return (xhr && xhr.responseJSON && xhr.responseJSON.message) || fallback;
+        }
+
+        async function runExport() {
+            running = true;
+            cancelled = false;
+            $('#sucpresExportError').text('');
+            $('#sucpresExportClose').text('Cancel').prop('disabled', false);
+            $('#sucpresExportBar').addClass('progress-bar-animated');
+            setProgress(0, 0, 'Getting the leave applications...');
+            $('#sucpresExportModal').modal('show');
+
+            try {
+                const list = await $.getJSON(urls.ids);
+                const ids = list.ids || [];
+                if (!ids.length) {
+                    setProgress(0, 0, 'No leave application is waiting for the SUC President.');
+                    return;
+                }
+
+                const chunks = [];
+                for (let i = 0; i < ids.length; i += CHUNK) chunks.push(ids.slice(i, i + CHUNK));
+
+                let done = 0;
+                const failed = [];
+                setProgress(0, ids.length, 'Generating 0 of ' + ids.length + ' leave applications...');
+
+                let next = 0;
+                async function worker() {
+                    while (!cancelled && next < chunks.length) {
+                        const chunk = chunks[next++];
+                        let res = null;
+                        for (let attempt = 1; attempt <= 2 && !res; attempt++) {
+                            try { res = await post(urls.prepare, { ids: chunk }); }
+                            catch (xhr) { if (attempt === 2) throw xhr; }
+                        }
+                        (res.failed || []).forEach(f => failed.push(f));
+                        done += chunk.length;
+                        setProgress(done, ids.length, 'Generating ' + done + ' of ' + ids.length + ' leave applications...');
+                    }
+                }
+                await Promise.all(Array.from({ length: Math.min(PARALLEL, chunks.length) }, worker));
+                if (cancelled) return;
+
+                setProgress(ids.length, ids.length, 'Combining ' + ids.length + ' leave applications into one PDF...');
+                const merged = await post(urls.merge, { ids: ids });
+                if (cancelled) return;
+
+                (merged.failed || []).forEach(f => { if (!failed.includes(f)) failed.push(f); });
+                setProgress(1, 1, 'Done: ' + merged.pages + ' leave application(s). Your download has started.');
+                if (failed.length) {
+                    $('#sucpresExportError').text('Could not generate: ' + failed.join(', '));
+                }
+                window.location.href = merged.url;
+            } catch (xhr) {
+                if (!cancelled) {
+                    $('#sucpresExportError').text(errorText(xhr, 'The report could not be generated. Please try again.'));
+                }
+            } finally {
+                running = false;
+                $('#sucpresExportBar').removeClass('progress-bar-animated');
+                $('#sucpresExportClose').text('Close');
+            }
+        }
+
+        $(document).on('click', '#btnSucpresConsolidated', function () {
+            if (!running) runExport();
+        });
+
+        $('#sucpresExportClose').on('click', function () {
+            if (running) {
+                // Chunks already sent finish on the server and stay cached for next time.
+                cancelled = true;
+            }
+            $('#sucpresExportModal').modal('hide');
+        });
+    });
+    @endif
+
     function changePendingCategory(selectElement) {
         let cat = selectElement.value;
         pendingState.cat = cat;
@@ -361,6 +502,7 @@
         
         let newUrl = pendingRouteBase + '/1/' + cat;
         window.history.pushState({type: 1, cat: cat}, '', newUrl);
+        toggleSucpresButton();
         
         loadPendingBatch(true);
     }
@@ -386,6 +528,7 @@
             $('#pendingSearchInput').val('');
             
             window.history.pushState({type: type, cat: 0}, '', href);
+            toggleSucpresButton();
             
             if (type == 1) {
                 $('#leaveHeaderTools').removeClass('d-none');
@@ -452,6 +595,7 @@
             if (match) {
                 pendingState.type = match[1] || '1';
                 pendingState.cat = match[2] || '0';
+                toggleSucpresButton();
                 loadPendingBatch(true);
             }
         });

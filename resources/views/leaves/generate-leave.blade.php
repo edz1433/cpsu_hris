@@ -83,7 +83,8 @@
     </style>
 </head>
 <body style="margin-top: -10px">
-    <img src="{{ asset('Uploads/leave-header.png') }}" style="width: 100%; margin-bottom: 8px;">
+    {{-- The consolidated download reads the header from disk: fetching it over HTTP costs ~2s a form. --}}
+    <img src="{{ !empty($frontPageOnly) ? public_path('Uploads/leave-header.png') : asset('Uploads/leave-header.png') }}" style="width: 100%; margin-bottom: 8px;">
 
     {{-- 
     <img src="{{ $leaveApplication->president_esign }}" class="signature" alt="Floating image" style="position: fixed; top: 83.7%; left: 45%; transform: translate(-50%, -50%); width: 350px; z-index: 9999;"> --}}
@@ -444,6 +445,7 @@
             {{-- <img src="{{ asset($leaveApplication->transnum.'.png') }}" style="width: 100px; margin-left: 5px; margin-top: -6%; height: 20px;"></span> --}}
     </div>
     
+    @if(empty($frontPageOnly))
     <div class="back-page">
         <img src="{{ asset('Uploads/leave-back-page.jpg') }}" style="width: 120%; margin-left: -10%; margin-top: -10%;">
         <span style="color:rgb(59, 59, 59); font-size: 9.3px; margin-top: -75px; position: absolute; z-index: 999; top: 88%; left: 5%; width: 90%; font-family:Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;">
@@ -451,6 +453,7 @@
         </span>
         <span style="font-size: 9px; text-align: center; margin-left: 26%; margin-top: -110px;">Doc Control Code: CPSU-F-HRMO-15 REV-01 Effective Date: 08/31/2022 Page No. <b>2</b> of <b>2</b></span>
     </div>
+    @endif
 
 </body>
 </html>
