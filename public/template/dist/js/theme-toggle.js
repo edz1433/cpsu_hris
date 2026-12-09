@@ -38,19 +38,36 @@
     function applyTheme(theme, opts) {
         opts = opts || {};
         if (theme !== 'dark') { theme = 'light'; }
-        if (!opts.instant && !prefersReducedMotion()) {
+        function commit() {
+            root.setAttribute('data-theme', theme);
+            syncSwitches();
+            updateCharts();
+        }
+        if (opts.save !== false) { storageSet(STORAGE_KEY, theme); }
+        if (opts.instant || prefersReducedMotion()) {
+            commit();
+        } else if (document.startViewTransition) {
+            // One GPU cross-fade of the whole page instead of animating every element
+            root.classList.add('theme-vt');
+            try {
+                var vt = document.startViewTransition(commit);
+                vt.finished.then(endVt, endVt);
+            } catch (e) {
+                commit();
+                endVt();
+            }
+        } else {
             root.classList.add('theme-switching');
             clearTimeout(switchTimer);
-            switchTimer = setTimeout(function () { root.classList.remove('theme-switching'); }, 600);
+            switchTimer = setTimeout(function () { root.classList.remove('theme-switching'); }, 450);
+            commit();
         }
-        root.setAttribute('data-theme', theme);
-        if (opts.save !== false) { storageSet(STORAGE_KEY, theme); }
-        syncSwitches();
-        updateCharts();
         try {
             window.dispatchEvent(new CustomEvent('hris:themechange', { detail: { theme: theme } }));
         } catch (e) {}
     }
+
+    function endVt() { root.classList.remove('theme-vt'); }
 
     function toggleTheme() {
         var next = currentTheme() === 'dark' ? 'light' : 'dark';
@@ -195,6 +212,7 @@
         this.bubbleEl = el.querySelector('.tt-bubble');
         this.state = { y: 0, vy: 0, a: 0, va: 0, b: 0, vb: 0 };
         this.raf = 0;
+        this.moveRaf = 0;
         this.drag = null;
         this.bind();
     }
@@ -268,22 +286,18 @@
         var start = performance.now();
         var from = this.state.y;
         var to = THRESHOLD + 6;
-        var switched = false;
         function step(now) {
-            var t = Math.min(1, (now - start) / 170);
+            var t = Math.min(1, (now - start) / 140);
             var e = 1 - Math.pow(1 - t, 3);
             self.state.y = from + (to - from) * e;
             self.state.vy = 0;
             self.render();
-            if (!switched && self.state.y >= THRESHOLD) {
-                switched = true;
-                toggleTheme();
-            }
             if (t < 1) {
                 self.raf = requestAnimationFrame(step);
             } else {
                 self.autoPulling = false;
                 self.release();
+                toggleTheme();
             }
         }
         this.raf = requestAnimationFrame(step);
@@ -305,7 +319,6 @@
             self.el.classList.remove('is-settling');
             self.el.classList.add('is-pulling');
             hideBubbles();
-            cord.focus({ preventScroll: true });
         });
 
         cord.addEventListener('pointermove', function (e) {
@@ -319,10 +332,15 @@
             self.state.y = Math.min(MAX_PULL, pull);
             self.state.a = Math.max(-16, Math.min(16, -dx * 0.5));
             self.state.b = self.state.a * 0.12;
-            self.render();
             if (!d.switched && self.state.y >= THRESHOLD) {
-                d.switched = true; // one gesture, one switch
-                toggleTheme();
+                d.switched = true; // one gesture, one switch (applied on release)
+                self.el.classList.add('is-armed');
+            }
+            if (!self.moveRaf) {
+                self.moveRaf = requestAnimationFrame(function () {
+                    self.moveRaf = 0;
+                    if (self.drag) { self.render(); }
+                });
             }
         });
 
@@ -330,13 +348,17 @@
             var d = self.drag;
             if (!d || e.pointerId !== d.id) { return; }
             self.drag = null;
+            cancelAnimationFrame(self.moveRaf);
+            self.moveRaf = 0;
+            self.el.classList.remove('is-armed');
             try { cord.releasePointerCapture(e.pointerId); } catch (err) {}
             if (e.type === 'pointerup' && !d.switched && d.moved < TAP_SLOP) {
                 self.autoPull(); // a plain click or tap
                 return;
             }
-            // released before the threshold: nothing switches, it just springs back
+            // the cord springs back; if it was pulled past the threshold, the theme switches now
             self.release();
+            if (d.switched && e.type !== 'pointercancel') { toggleTheme(); }
         }
         cord.addEventListener('pointerup', end);
         cord.addEventListener('pointercancel', end);

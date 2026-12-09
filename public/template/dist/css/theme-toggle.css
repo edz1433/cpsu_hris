@@ -147,11 +147,16 @@ html[data-theme="dark"] .tt-shine { fill: rgba(255, 255, 255, .22); }
     user-select: none;
     border-radius: 6px;
     outline: none;
+    -webkit-tap-highlight-color: transparent;
 }
 .tt-cord:active,
 .tt.is-pulling .tt-cord {
     cursor: grabbing;
 }
+.tt-cord:focus:not(:focus-visible) {
+    box-shadow: none;
+}
+.tt-cord::-moz-focus-inner { border: 0; }
 .tt-cord:focus-visible {
     box-shadow: 0 0 0 2px #fff, 0 0 0 4px #187744;
 }
@@ -196,12 +201,37 @@ html[data-theme="dark"] .tt-cord:focus-visible {
     transition: filter .2s ease;
 }
 .tt-cord:hover .tt-knob,
-.tt.is-pulling .tt-knob {
+.tt.is-pulling .tt-knob,
+.tt.is-armed .tt-knob {
     filter: drop-shadow(0 0 3px rgba(242, 200, 17, .55));
 }
 html[data-theme="dark"] .tt-cord:hover .tt-knob,
 html[data-theme="dark"] .tt.is-pulling .tt-knob {
     filter: drop-shadow(0 0 3px rgba(228, 235, 231, .45));
+}
+
+/* Past the threshold: the knob glows brighter so you know letting go will switch */
+.tt.is-armed .tt-knob {
+    filter: drop-shadow(0 0 5px rgba(242, 200, 17, .95));
+}
+html[data-theme="dark"] .tt.is-armed .tt-knob {
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, .8));
+}
+.tt-bulb, .tt-cord svg { will-change: transform; }
+
+/* Theme change cross-fade (View Transitions): the page fades, the bulb stays live */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+    animation-duration: .45s;
+    animation-timing-function: ease;
+}
+html.theme-vt .tt { view-transition-name: hris-theme-toggle; }
+html.theme-vt::view-transition-group(hris-theme-toggle),
+html.theme-vt::view-transition-new(hris-theme-toggle) {
+    animation: none;
+}
+html.theme-vt::view-transition-old(hris-theme-toggle) {
+    display: none;
 }
 
 /* ---------- "Pull me!" bubble ---------- */
