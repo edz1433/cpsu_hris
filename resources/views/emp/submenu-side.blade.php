@@ -127,6 +127,45 @@
         position: relative;
         z-index: 1;
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .employee-card {
+            background: var(--dm-surface);
+            box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.272);
+        }
+        html[data-theme="dark"] .employee-card .qr-card-top {
+            background: linear-gradient(135deg, #0b3d24 0%, #146a3b 55%, #23955a 100%);
+            color: #ffffff;
+        }
+        html[data-theme="dark"] .employee-card .qr-card-top::after {
+            background: rgba(255, 255, 255, .07);
+        }
+        html[data-theme="dark"] .employee-card .qr-card-brand img {
+            background: var(--dm-surface);
+        }
+        html[data-theme="dark"] .employee-card .qr-card-brand span {
+            color: #e7d37e;
+        }
+        html[data-theme="dark"] .employee-card .qr-code {
+            background: var(--dm-surface);
+            box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.6);
+        }
+        html[data-theme="dark"] .employee-card .qr-card-name {
+            color: var(--dm-text);
+        }
+        html[data-theme="dark"] .employee-card .qr-card-pos {
+            color: var(--dm-text-2);
+        }
+        html[data-theme="dark"] .employee-card .qr-card-id {
+            background: #274634;
+            color: #7ee7ae;
+        }
+        html[data-theme="dark"] .employee-card .qr-card-foot {
+            border-top: 1px dashed var(--dm-border);
+            color: var(--dm-text-muted);
+        }
+    }
+    /* @dark-mode:end */
 </style>
 @php
     $imageUrl = asset('Profile/Employee/' . $employee->profile);

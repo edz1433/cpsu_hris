@@ -3,6 +3,13 @@
         overflow: hidden;
         border: 1px solid #ced4da;
     }
+        /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+        @media screen {
+            html[data-theme="dark"] .select2-container .select2-selection--single {
+                border: 1px solid var(--dm-border-strong);
+            }
+        }
+        /* @dark-mode:end */
     </style>
     <div class="modal fade" id="modal-employee">
         <div class="modal-dialog modal-lg">

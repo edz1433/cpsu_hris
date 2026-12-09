@@ -1,0 +1,51 @@
+/* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+/* Colours written in style="" attributes of views. */
+
+html[data-theme="dark"] [style*="background-color: #f4f7f5"] {
+    background-color: var(--dm-surface-2) !important;
+}
+html[data-theme="dark"] [style*="background-color: #ffffff"] {
+    background-color: var(--dm-surface) !important;
+}
+html[data-theme="dark"] [style*="background: #efeafb"] {
+    background: #23233b !important;
+}
+html[data-theme="dark"] [style*="background: #fff"] {
+    background: var(--dm-surface) !important;
+}
+html[data-theme="dark"] [style*="border: 1px solid #dee2e6"] {
+    border: 1px solid var(--dm-border) !important;
+}
+html[data-theme="dark"] [style*="color: #00695c"] {
+    color: #7ee7da !important;
+}
+html[data-theme="dark"] [style*="color: #007bff"] {
+    color: #7eb1e7 !important;
+}
+html[data-theme="dark"] [style*="color: #1a202c"] {
+    color: #9facc6 !important;
+}
+html[data-theme="dark"] [style*="color: #2d2d2d"] {
+    color: var(--dm-text) !important;
+}
+html[data-theme="dark"] [style*="color: #5b3fa0"] {
+    color: #a491d4 !important;
+}
+html[data-theme="dark"] [style*="color: #6c757d"] {
+    color: var(--dm-text-muted) !important;
+}
+html[data-theme="dark"] [style*="color: #FF0000"] {
+    color: #e77e7e !important;
+}
+html[data-theme="dark"] [style*="color: #c0392b"] {
+    color: #e38b82 !important;
+}
+html[data-theme="dark"] [style*="color: #e5b222"] {
+    color: #e7cb7e !important;
+}
+html[data-theme="dark"] [style*="color: var(--cpsu-green-600)"] {
+    color: var(--dm-accent-text) !important;
+}
+html[data-theme="dark"] [style*="color:#b45309"] {
+    color: #e7ac7e !important;
+}

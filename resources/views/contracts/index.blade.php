@@ -15,6 +15,47 @@
     .contract-badge-closed { background:#eceff1; color:#56655d; }
     .contracts-modal .modal-header { background:#187744; color:#fff; }
     .contracts-modal .modal-header .close { color:#fff; opacity:1; }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .contracts-page .card {
+            border: 1px solid var(--cpsu-line, var(--dm-border));
+            box-shadow: none;
+        }
+        html[data-theme="dark"] .contracts-head {
+            border-bottom: 1px solid var(--cpsu-line, var(--dm-border));
+        }
+        html[data-theme="dark"] .contracts-head h1 {
+            color: var(--cpsu-ink-900, var(--dm-text));
+        }
+        html[data-theme="dark"] .contracts-page .btn-cpsu,
+        html[data-theme="dark"] .contracts-modal .btn-cpsu {
+            background: #187744;
+            border-color: #187744;
+            color: #fff;
+        }
+        html[data-theme="dark"] .contracts-page .btn-cpsu:hover,
+        html[data-theme="dark"] .contracts-modal .btn-cpsu:hover {
+            background: #146a3b;
+            border-color: #146a3b;
+            color: #fff;
+        }
+        html[data-theme="dark"] .contract-badge-open {
+            background: #274634;
+            color: #7ee7ae;
+        }
+        html[data-theme="dark"] .contract-badge-closed {
+            background: var(--dm-surface-2);
+            color: var(--dm-text-2);
+        }
+        html[data-theme="dark"] .contracts-modal .modal-header {
+            background: #187744;
+            color: #fff;
+        }
+        html[data-theme="dark"] .contracts-modal .modal-header .close {
+            color: #fff;
+        }
+    }
+    /* @dark-mode:end */
 </style>
 
 <div class="container-fluid contracts-page">

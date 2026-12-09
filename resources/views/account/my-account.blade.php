@@ -12,6 +12,17 @@
         background-color: #ffffff;
         opacity: 1;
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .bg-form {
+            background-color: var(--dm-surface-3);
+        }
+        html[data-theme="dark"] .form-control:disabled,
+        html[data-theme="dark"] .form-control[readonly] {
+            background-color: var(--dm-surface);
+        }
+    }
+    /* @dark-mode:end */
 </style>
 <div class="container">
     <div class="row justify-content-center">

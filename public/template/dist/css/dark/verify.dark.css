@@ -1,0 +1,24 @@
+/* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+/* Linked with media="screen": printing always uses the light theme. */
+/* Sources:public/css/verify.css */
+
+/* ---- css/verify.css ---- */
+html[data-theme="dark"] .card {
+    background-color: rgba(76, 69, 69, 0.5);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+}
+html[data-theme="dark"] .login-box-msg {
+    color: #92d3b0;
+}
+html[data-theme="dark"] .input-group-text {
+    background-color: #6c757d;
+    border: none;
+}
+html[data-theme="dark"] .form-control {
+    border-left: none;
+}
+html[data-theme="dark"] .btn-warn {
+    background-color: #e6eb19;
+    color: #272626;
+}

@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('partials.theme-head')
     <meta name="theme-color" content="#0c3b29">
     <title>CPSU HRIS | Under Maintenance</title>
     <link rel="stylesheet" href="{{ asset('template/plugins/fontawesome-free-v6/css/all.min.css') }}">
@@ -313,7 +314,96 @@
         @media (prefers-reduced-motion: reduce) {
             .status-dot::after { animation: none; }
         }
+        /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+        @media screen {
+            html[data-theme="dark"] {
+                --ink: #a1c4b3;
+                --muted: var(--dm-text-muted);
+            }
+            html[data-theme="dark"] body {
+                color: var(--ink);
+            }
+            html[data-theme="dark"] .ambient-glow--gold {
+                background: radial-gradient(circle, rgba(255, 203, 44, .7), rgba(255, 203, 44, 0) 70%);
+            }
+            html[data-theme="dark"] .ambient-glow--green {
+                background: radial-gradient(circle, rgba(49, 184, 112, .6), rgba(49, 184, 112, 0) 70%);
+            }
+            html[data-theme="dark"] .maintenance-shell {
+                border: 1px solid rgba(255, 255, 255, .28);
+                background: rgba(24, 34, 29, 0.94);
+                box-shadow: 0 36px 90px rgba(0, 0, 0, 0.6), 0 3px 10px rgba(0, 0, 0, 0.368);
+            }
+            html[data-theme="dark"] .brand-panel {
+                color: #fff;
+            }
+            html[data-theme="dark"] .brand-panel::before {
+                background: linear-gradient(180deg, rgba(6, 41, 28, .63), rgba(6, 41, 28, .94)),
+                linear-gradient(135deg, rgba(24, 119, 68, .46), transparent 60%);
+            }
+            html[data-theme="dark"] .brand-panel::after {
+                border: 1px solid rgba(255, 203, 44, .22);
+                box-shadow: 0 0 0 36px rgba(255, 203, 44, .05), 0 0 0 78px rgba(255, 203, 44, .035);
+            }
+            html[data-theme="dark"] .brand-mark {
+                border: 1px solid var(--dm-border);
+                background: rgba(24, 34, 29, 0.92);
+                box-shadow: 0 18px 38px rgba(0, 0, 0, 0.6);
+            }
+            html[data-theme="dark"] .brand-eyebrow {
+                color: var(--cpsu-gold);
+            }
+            html[data-theme="dark"] .brand-footer {
+                border-top: 1px solid rgba(255, 255, 255, .18);
+                color: rgba(255, 255, 255, .67);
+            }
+            html[data-theme="dark"] .status-panel {
+                background: radial-gradient(circle at 100% 0, rgba(255, 203, 44, .1), transparent 32%), var(--dm-surface);
+            }
+            html[data-theme="dark"] .status-badge {
+                border: 1px solid #42523a;
+                background: var(--dm-surface-2);
+                color: var(--dm-text-2);
+            }
+            html[data-theme="dark"] .status-dot {
+                background: #e4a900;
+                box-shadow: 0 0 0 4px rgba(228, 169, 0, .14);
+            }
+            html[data-theme="dark"] .status-dot::after {
+                border: 1px solid rgba(228, 169, 0, .45);
+            }
+            html[data-theme="dark"] .service-icon {
+                border: 1px solid rgba(255, 255, 255, 0.128);
+                background: linear-gradient(145deg, #1f3a2b, var(--dm-surface));
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+                color: var(--cpsu-green);
+            }
+            html[data-theme="dark"] .status-panel h1 {
+                color: var(--ink);
+            }
+            html[data-theme="dark"] .status-panel h1 span {
+                color: var(--cpsu-green);
+            }
+            html[data-theme="dark"] .lead {
+                color: var(--muted);
+            }
+            html[data-theme="dark"] .status-details {
+                border-top: 1px solid var(--dm-border);
+            }
+            html[data-theme="dark"] .detail-item {
+                color: var(--dm-text-2);
+            }
+            html[data-theme="dark"] .detail-icon {
+                background: #22372a;
+                color: var(--cpsu-green);
+            }
+            html[data-theme="dark"] .reference {
+                color: #b4bdb7;
+            }
+        }
+        /* @dark-mode:end */
     </style>
+    @include('partials.theme-styles', ['darkBundle' => null])
 </head>
 <body>
     <div class="ambient-glow ambient-glow--gold" aria-hidden="true"></div>

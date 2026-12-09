@@ -39,6 +39,42 @@
     .an-count { font-size: 12px; color: #8a978f; }
     .an-pager { display: flex; justify-content: flex-end; margin-top: 12px; }
     .an-pager .pagination { margin: 0; flex-wrap: wrap; }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .an-tab {
+            border: 1px solid var(--dm-border-strong);
+            background: var(--dm-surface);
+            color: var(--dm-text-2);
+        }
+        html[data-theme="dark"] .an-tab.is-on {
+            background: var(--cpsu-green-700, #15803d);
+            border-color: var(--cpsu-green-700, #15803d);
+            color: #fff;
+        }
+        html[data-theme="dark"] .an-title {
+            color: var(--cpsu-ink-900, #96cfb4);
+        }
+        html[data-theme="dark"] .an-details {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .an-flags {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .lv-pill.is-muted {
+            background: var(--dm-surface-2);
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .an-empty {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .an-empty i {
+            color: #b9c7bf;
+        }
+        html[data-theme="dark"] .an-count {
+            color: var(--dm-text-muted);
+        }
+    }
+    /* @dark-mode:end */
 </style>
 
 <div class="container-fluid dash">

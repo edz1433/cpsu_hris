@@ -3,6 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        @include('partials.theme-head')
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>CPSU | HRIS</title>
@@ -188,9 +189,78 @@
                 .auth-card .auth-logo { margin-left: auto; margin-right: auto; }
                 .auth-card form { text-align: left; }
             }
+            /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+            @media screen {
+                html[data-theme="dark"] {
+                    --ink-900: var(--dm-text);
+                    --ink-600: var(--dm-text-2);
+                    --ink-400: var(--dm-text-muted);
+                    --line: var(--dm-border);
+                }
+                html[data-theme="dark"] body {
+                    background: var(--dm-surface-2) !important;
+                    color: var(--ink-900);
+                }
+                html[data-theme="dark"] .auth-brand {
+                    color: #fff;
+                }
+                html[data-theme="dark"] .auth-brand .brand-row img {
+                    background: var(--dm-surface);
+                }
+                html[data-theme="dark"] .auth-brand small {
+                    color: rgba(255, 255, 255, .7);
+                }
+                html[data-theme="dark"] .auth-card h1 {
+                    color: var(--ink-900);
+                }
+                html[data-theme="dark"] .field label {
+                    color: var(--ink-600);
+                }
+                html[data-theme="dark"] .field-control > .lead-icon {
+                    color: var(--ink-400);
+                }
+                html[data-theme="dark"] .field-control .form-control {
+                    border: 1px solid var(--dm-border-strong);
+                    background: var(--dm-surface);
+                    color: var(--ink-900);
+                }
+                html[data-theme="dark"] .field-control .form-control:focus {
+                    border-color: var(--green-600);
+                    box-shadow: 0 0 0 1px var(--green-600);
+                }
+                html[data-theme="dark"] .field-control .form-control:focus ~ .lead-icon {
+                    color: var(--green-600);
+                }
+                html[data-theme="dark"] .field-control .trail-btn {
+                    color: var(--ink-400);
+                }
+                html[data-theme="dark"] .field-control .trail-btn:hover {
+                    background: var(--green-50);
+                    color: var(--green-600);
+                }
+                html[data-theme="dark"] .btn-login {
+                    color: #fff;
+                    background: var(--green-600);
+                }
+                html[data-theme="dark"] .btn-login:hover {
+                    color: #fff;
+                    background: var(--green-800);
+                }
+                html[data-theme="dark"] .auth-card .alert-danger {
+                    background: #38251d;
+                    color: #e7887e;
+                }
+                html[data-theme="dark"] .auth-card .alert-success {
+                    background: #274634;
+                    color: var(--green-800);
+                }
+            }
+            /* @dark-mode:end */
         </style>
+        @include('partials.theme-styles', ['darkBundle' => null])
     </head>
     <body class="hold-transition">
+        @include('partials.theme-toggle', ['variant' => 'floating'])
         <div class="auth">
             <section class="auth-brand">
                 <div class="brand-row">

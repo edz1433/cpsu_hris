@@ -429,6 +429,150 @@
             top: 55px;
         }
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .ete-leaderboard {
+            --board-muted: var(--dm-text-muted);
+            --board-surface: var(--dm-surface-2);
+        }
+        html[data-theme="dark"] .ete-board-header,
+        html[data-theme="dark"] .ete-live-summary,
+        html[data-theme="dark"] .ete-rank-card {
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.272);
+        }
+        html[data-theme="dark"] .ete-board-header {
+            background: linear-gradient(135deg, #153f2b, #16804b);
+            color: #fff;
+        }
+        html[data-theme="dark"] .ete-board-header::after {
+            background: rgba(255, 255, 255, .07);
+        }
+        html[data-theme="dark"] .ete-live-summary {
+            background: var(--dm-surface);
+        }
+        html[data-theme="dark"] .ete-live-indicator {
+            background: #1e3b2b;
+            color: var(--board-green);
+        }
+        html[data-theme="dark"] .ete-live-dot {
+            background: #22a562;
+        }
+        html[data-theme="dark"] .ete-rank-card {
+            background: var(--dm-surface);
+            border: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] .ete-rank-card.is-active {
+            border-color: #35a66d;
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.488);
+        }
+        html[data-theme="dark"] .ete-rank-card.is-active::before {
+            background: var(--board-green);
+        }
+        html[data-theme="dark"] .ete-avatar {
+            background: linear-gradient(145deg, var(--dm-surface-2), #2c4135);
+            border: 3px solid var(--dm-surface);
+            box-shadow: 0 3px 13px rgba(0, 0, 0, 0.368);
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .ete-applicant-info h2 {
+            color: var(--board-dark);
+        }
+        html[data-theme="dark"] .ete-applicant-number,
+        html[data-theme="dark"] .ete-applicant-email {
+            color: var(--board-muted);
+        }
+        html[data-theme="dark"] .ete-copy-btn {
+            background: transparent;
+            color: #9aa7a0;
+        }
+        html[data-theme="dark"] .ete-copy-btn:hover {
+            background: #203a2c;
+            color: var(--board-green);
+        }
+        html[data-theme="dark"] .ete-copy-btn.is-copied {
+            color: var(--board-green);
+        }
+        html[data-theme="dark"] .ete-rank-badge {
+            background: var(--dm-surface-2);
+            color: var(--dm-text-2);
+        }
+        html[data-theme="dark"] .ete-rank-card.rank-1 .ete-rank-badge {
+            background: #4c491e;
+            color: #e7cb7e;
+        }
+        html[data-theme="dark"] .ete-rank-card.rank-2 .ete-rank-badge {
+            background: #2b3b3f;
+            color: var(--dm-text-2);
+        }
+        html[data-theme="dark"] .ete-rank-card.rank-3 .ete-rank-badge {
+            background: #493721;
+            color: #daab8b;
+        }
+        html[data-theme="dark"] .ete-total-row {
+            border-bottom: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] .ete-total-score {
+            color: var(--board-green);
+        }
+        html[data-theme="dark"] .ete-score-item {
+            background: var(--board-surface);
+        }
+        html[data-theme="dark"] .ete-score-item small {
+            color: var(--board-muted);
+        }
+        html[data-theme="dark"] .ete-score-item strong {
+            color: var(--board-dark);
+        }
+        html[data-theme="dark"] .ete-score-item.minimum-failed {
+            background: #38221d;
+        }
+        html[data-theme="dark"] .ete-score-item.minimum-failed small,
+        html[data-theme="dark"] .ete-score-item.minimum-failed strong {
+            color: #e58080;
+        }
+        html[data-theme="dark"] .ete-score-item.minimum-passed {
+            background: #203a2c;
+        }
+        html[data-theme="dark"] .ete-score-item.minimum-passed strong {
+            color: var(--board-green);
+        }
+        html[data-theme="dark"] .ete-progress-track {
+            background: var(--dm-surface-3);
+        }
+        html[data-theme="dark"] .ete-progress-fill {
+            background: linear-gradient(90deg, #16804b, #37ad72);
+        }
+        html[data-theme="dark"] .ete-cast-tag {
+            background: #16804b;
+            color: #fff;
+        }
+        html[data-theme="dark"] .ete-dq-btn {
+            background: var(--dm-surface);
+            border: 1px solid #632623;
+            color: #e58080;
+        }
+        html[data-theme="dark"] .ete-dq-btn:hover {
+            background: #c62828;
+            border-color: #c62828;
+            color: #fff;
+        }
+        html[data-theme="dark"] .ete-rank-card.is-disqualified {
+            border-color: #632623;
+        }
+        html[data-theme="dark"] .ete-rank-card.is-disqualified .ete-total-score {
+            color: #e58080;
+        }
+        html[data-theme="dark"] .ete-dq-badge {
+            background: #c62828;
+            color: #fff;
+        }
+        html[data-theme="dark"] .ete-empty-state {
+            background: var(--dm-surface);
+            border: 1px dashed var(--dm-border-strong);
+            color: var(--board-muted);
+        }
+    }
+    /* @dark-mode:end */
 </style>
 
 <div class="container-fluid ete-leaderboard">

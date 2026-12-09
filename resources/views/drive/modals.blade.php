@@ -40,6 +40,20 @@
     border-bottom: none;
 }
 
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] #table-form td,
+        html[data-theme="dark"] th {
+            border: 1px solid rgb(92, 85, 85);
+        }
+        html[data-theme="dark"] .b-none {
+            border: none !important;
+        }
+        html[data-theme="dark"] .border-b-n {
+            border-bottom: none;
+        }
+    }
+    /* @dark-mode:end */
 </style>
 @if(request()->is('spms') || request()->is('spms/*'))
 <div class="modal fade" id="createFolderModal" tabindex="-1" role="dialog" aria-labelledby="createFolderModalLabel" aria-hidden="true">

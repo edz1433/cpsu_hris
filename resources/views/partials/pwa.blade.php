@@ -47,6 +47,40 @@
     @media (max-width: 575.98px) {
         .hrisi { right: 12px; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; max-width: none; }
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .hrisi {
+            background: var(--dm-surface);
+            color: var(--dm-text);
+            box-shadow: 0 18px 48px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.272);
+        }
+        html[data-theme="dark"] .hrisi-lead {
+            color: var(--dm-text-2);
+        }
+        html[data-theme="dark"] .hrisi-install {
+            background: #146a3b;
+            color: #fff;
+        }
+        html[data-theme="dark"] .hrisi-install:hover {
+            background: #0f5a32;
+        }
+        html[data-theme="dark"] .hrisi-later {
+            background: var(--dm-surface-2);
+            color: var(--dm-text);
+        }
+        html[data-theme="dark"] .hrisi-later:hover {
+            background: var(--dm-surface-3);
+        }
+        html[data-theme="dark"] .hrisi-x {
+            background: none;
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .hrisi-x:hover {
+            background: var(--dm-surface-2);
+            color: var(--dm-text);
+        }
+    }
+    /* @dark-mode:end */
 </style>
 <script>
     (function () {

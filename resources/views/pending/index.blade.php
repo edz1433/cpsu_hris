@@ -17,6 +17,13 @@
         width: 125px;
         text-align: left;
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .circle {
+            background-color: var(--dm-surface-2);
+        }
+    }
+    /* @dark-mode:end */
 </style>
 <section class="content">
 <div class="container-fluid">

@@ -512,6 +512,86 @@
                     .cto-row .cto-quick { grid-column: 2 / 3; grid-row: 2; }
                     .cto-footer #cto-submit { width: 100%; }
                 }
+                /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+                @media screen {
+                    html[data-theme="dark"] .cto-summary {
+                        border: 1px solid var(--cpsu-line);
+                        background: linear-gradient(135deg, var(--cpsu-green-50) 0%, var(--dm-surface) 85%);
+                    }
+                    html[data-theme="dark"] .cto-stat + .cto-stat {
+                        border-left: 1px solid var(--cpsu-line);
+                    }
+                    html[data-theme="dark"] .cto-stat-label {
+                        color: var(--cpsu-ink-600);
+                    }
+                    html[data-theme="dark"] .cto-stat-value {
+                        color: var(--cpsu-ink-900);
+                    }
+                    html[data-theme="dark"] .cto-stat-value small {
+                        color: var(--cpsu-ink-400);
+                    }
+                    html[data-theme="dark"] .cto-stat-value.is-over {
+                        color: #e08a85;
+                    }
+                    html[data-theme="dark"] .cto-meter {
+                        background: var(--cpsu-green-100);
+                    }
+                    html[data-theme="dark"] .cto-meter span {
+                        background: var(--cpsu-green-600);
+                    }
+                    html[data-theme="dark"] .cto-meter span.is-over {
+                        background: #d0453a;
+                    }
+                    html[data-theme="dark"] .cto-help {
+                        color: var(--cpsu-ink-600);
+                    }
+                    html[data-theme="dark"] .cto-help i {
+                        color: var(--dm-accent-text);
+                    }
+                    html[data-theme="dark"] .cto-head {
+                        color: var(--cpsu-ink-600);
+                        border-bottom: 1px solid var(--cpsu-line);
+                    }
+                    html[data-theme="dark"] .cto-row {
+                        border-bottom: 1px dashed var(--cpsu-line);
+                    }
+                    html[data-theme="dark"] .cto-num::before {
+                        background: var(--cpsu-green-100);
+                        color: var(--cpsu-green-700);
+                    }
+                    html[data-theme="dark"] .cto-row.has-error .cto-num::before {
+                        background: #4c261e;
+                        color: #e08a85;
+                    }
+                    html[data-theme="dark"] .cto-hours-wrap span {
+                        color: var(--cpsu-ink-400);
+                    }
+                    html[data-theme="dark"] .cto-chip {
+                        border: 1px solid var(--dm-border-strong);
+                        background: var(--dm-surface);
+                        color: var(--cpsu-ink-600);
+                    }
+                    html[data-theme="dark"] .cto-chip:hover {
+                        border-color: var(--cpsu-green-600);
+                        color: var(--cpsu-green-700);
+                        background: var(--cpsu-green-50);
+                    }
+                    html[data-theme="dark"] .cto-row-error {
+                        color: #e08a85;
+                    }
+                    html[data-theme="dark"] .cto-add {
+                        background: none;
+                        color: var(--dm-accent-text);
+                    }
+                    html[data-theme="dark"] .cto-footer {
+                        border-top: 1px solid var(--cpsu-line);
+                    }
+                    html[data-theme="dark"] .cto-notice {
+                        background: #38261d;
+                        color: #e08a85;
+                    }
+                }
+                /* @dark-mode:end */
             </style>
 
             <script>

@@ -136,6 +136,63 @@
             text-align: center;
         }
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .ete-rate-shell > .card {
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.248);
+        }
+        html[data-theme="dark"] .ete-active-banner {
+            background: var(--dm-surface-2);
+            border: 1px solid #37464f;
+        }
+        html[data-theme="dark"] .ete-candidate-queue {
+            background: var(--dm-surface-2);
+            border: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] .ete-candidate-link {
+            background: var(--dm-surface);
+            border: 1px solid var(--dm-border);
+            color: var(--dm-text);
+        }
+        html[data-theme="dark"] .ete-candidate-link:hover {
+            border-color: #91c6a8;
+            color: #81e4b4;
+        }
+        html[data-theme="dark"] .ete-candidate-link.active {
+            background: #1f3a2b;
+            border-color: #198754;
+            box-shadow: inset 4px 0 0 #198754;
+        }
+        html[data-theme="dark"] .ete-candidate-number {
+            background: var(--dm-surface-2);
+        }
+        html[data-theme="dark"] .ete-candidate-meta small {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .ete-status-dot.done {
+            background: #21a366;
+            box-shadow: 0 0 0 4px #dff4e8;
+        }
+        html[data-theme="dark"] .ete-status-dot.pending {
+            background: #aeb8b2;
+        }
+        html[data-theme="dark"] .ete-form-panel > .card {
+            border: 1px solid var(--dm-border);
+            box-shadow: none;
+        }
+        html[data-theme="dark"] .ete-candidate-nav {
+            border-top: 1px solid var(--dm-border);
+        }
+        @media (max-width: 767.98px) {
+            html[data-theme="dark"] .ete-rate-shell .experience-table tr {
+                border: 1px solid var(--dm-border);
+            }
+            html[data-theme="dark"] .ete-rate-shell .experience-table td::before {
+                color: var(--dm-text-muted);
+            }
+        }
+    }
+    /* @dark-mode:end */
 </style>
 
 <div class="container-fluid ete-rate-shell">

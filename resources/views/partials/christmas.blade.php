@@ -78,6 +78,28 @@
     @media (prefers-reduced-motion: reduce) {
         .xmas-lights li { animation: none; }
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .xmas-lights::before {
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        html[data-theme="dark"] .xmas-lights li {
+            background: var(--bulb);
+            box-shadow: 0 4px 18px 3px var(--bulb);
+        }
+        html[data-theme="dark"] .xmas-lights li::before {
+            background: #2a3a30;
+        }
+        html[data-theme="dark"] .xmas-greeting {
+            background: linear-gradient(90deg, #b3202a, #d63a3a);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(179, 32, 42, .3);
+        }
+        html[data-theme="dark"] .xmas-greeting i {
+            color: #ffe27a;
+        }
+    }
+    /* @dark-mode:end */
 </style>
 
 <canvas class="xmas-snow" id="xmasSnow" aria-hidden="true"></canvas>

@@ -3,6 +3,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	@include('partials.theme-head')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
     <title>Page not found</title>
@@ -20,8 +21,17 @@
             justify-content: center;
             background-color: none !important;
         }
+        /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+        @media screen {
+            html[data-theme="dark"] .login-page,
+            html[data-theme="dark"] .register-page {
+                background-color: none !important;
+            }
+        }
+        /* @dark-mode:end */
     </style>
 
+    @include('partials.theme-styles', ['darkBundle' => 'error'])
 </head>
 <body class="hold-transition">
 	<div class="">

@@ -23,6 +23,37 @@
     .action-stack form { margin:0; }
     .action-stack .btn { min-width:74px; }
     .action-stack .panel-add-btn { min-width:74px; }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .interview-manage .card {
+            box-shadow: 0 9px 30px rgba(0, 0, 0, 0.248);
+        }
+        html[data-theme="dark"] .cast-pill.on {
+            background: #1a532f;
+            color: #81e4a7;
+        }
+        html[data-theme="dark"] .cast-pill.off {
+            background: #203135;
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .progress-mini {
+            background: #213135;
+        }
+        html[data-theme="dark"] .progress-mini span {
+            background: #16a34a;
+        }
+        html[data-theme="dark"] .panel-pill.done {
+            background: var(--dm-surface-2);
+            border-color: #16a34a;
+            color: #81e4a7;
+        }
+        html[data-theme="dark"] .panel-pill.pending {
+            background: var(--dm-surface-2);
+            border-color: #dc2626;
+            color: #e77e7e;
+        }
+    }
+    /* @dark-mode:end */
 </style>
 
 <div class="container-fluid interview-manage">
@@ -313,6 +344,28 @@
     @media (max-width:1399.98px) { #panelProgressBody { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
     @media (max-width:991.98px)  { #panelProgressBody { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
     @media (max-width:575.98px)  { #panelProgressBody { grid-template-columns:1fr; } }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] #panelProgressBody .progress-applicant-header {
+            border-bottom: 2px solid #16a34a;
+        }
+        html[data-theme="dark"] #panelProgressBody .progress-card {
+            border: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] #panelProgressBody .progress-card.done {
+            border-color: #16a34a;
+            background: var(--dm-surface-2);
+        }
+        html[data-theme="dark"] #panelProgressBody .panel-chip.done {
+            background: #1a532f;
+            color: #81e4a7;
+        }
+        html[data-theme="dark"] #panelProgressBody .panel-chip.pending {
+            background: var(--dm-surface-2);
+            color: #e77e7e;
+        }
+    }
+    /* @dark-mode:end */
 </style>
 @endif
 

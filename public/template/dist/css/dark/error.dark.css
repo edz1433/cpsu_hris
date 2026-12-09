@@ -1,0 +1,12 @@
+/* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+/* Linked with media="screen": printing always uses the light theme. */
+/* Sources:error.css */
+
+/* ---- error.css ---- */
+html[data-theme="dark"] .page_404 {
+    background: var(--dm-surface);
+}
+html[data-theme="dark"] .link_404 {
+    color: #fff !important;
+    background: #187744;
+}

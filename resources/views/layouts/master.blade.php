@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @include('partials.theme-head')
     <title>CPSU HRIS {{ isset($title) ? ' | '.$title : '' }}</title>
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
@@ -79,6 +80,8 @@
         padding-left: 20px;
     }
     </style>
+    <!-- Dark theme + light-bulb switch (after every other stylesheet) -->
+    @include('partials.theme-styles', ['darkBundle' => 'app'])
 </head>
 <body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed text-sm sb-layout bnav-on">
     <script>
@@ -123,6 +126,9 @@
                         </a>
                     </li>
                 @endif
+
+                <!-- Light / dark theme: hanging bulb, pull the cord -->
+                @include('partials.theme-toggle')
             </ul>
         </nav>
         

@@ -15,6 +15,18 @@
         text-align: center;
         vertical-align: middle;
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .modal-content {
+            background: rgba(24, 34, 29, 0.515);
+            border: none;
+            box-shadow: none;
+        }
+        html[data-theme="dark"] .modal-backdrop {
+            background-color: transparent;
+        }
+    }
+    /* @dark-mode:end */
 </style>
 <section class="content">
 <div class="container-fluid dash">

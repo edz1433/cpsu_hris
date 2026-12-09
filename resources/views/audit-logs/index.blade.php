@@ -29,6 +29,48 @@
     @media (max-width: 1250px) { .audit-page .audit-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 700px) { .audit-page .audit-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 480px) { .audit-page .audit-filter-grid { grid-template-columns: 1fr; } }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .audit-page .audit-field label {
+            color: #a1aec4;
+        }
+        html[data-theme="dark"] .audit-page .audit-field select.form-control {
+            background-color: var(--dm-surface);
+        }
+        html[data-theme="dark"] .audit-page .audit-page-size {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .audit-page .audit-filters-card .select2-container--bootstrap4.select2-container--focus .select2-selection {
+            border-color: var(--cpsu-green-600);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.368);
+        }
+        html[data-theme="dark"] .audit-page .audit-meta {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .audit-page .audit-badge {
+            background: #223133;
+        }
+        html[data-theme="dark"] .audit-page .audit-badge.success {
+            background: #1f3b28;
+            color: #83e2a6;
+        }
+        html[data-theme="dark"] .audit-page .audit-badge.failure,
+        html[data-theme="dark"] .audit-page .audit-badge.rejected,
+        html[data-theme="dark"] .audit-page .audit-badge.error {
+            background: var(--dm-surface-2);
+            color: #e7867e;
+        }
+        html[data-theme="dark"] .audit-page .audit-badge.unchanged {
+            background: #38381d;
+            color: #e7c87e;
+        }
+        html[data-theme="dark"] .audit-page .audit-json {
+            border: 1px solid #314555;
+            background: var(--dm-surface-2);
+            color: #99abcc;
+        }
+    }
+    /* @dark-mode:end */
 </style>
 
 <div class="container-fluid dash audit-page">

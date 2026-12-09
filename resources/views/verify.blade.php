@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('partials.theme-head')
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>Verify Your Email</title>
@@ -56,7 +57,21 @@
             border-color: #ffdd57;
             box-shadow: 0 0 10px rgba(255,193,7,0.5);
         }
+        /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+        @media screen {
+            html[data-theme="dark"] .otp-input {
+                border: 2px solid #ffc107;
+                background: transparent;
+                color: #fff;
+            }
+            html[data-theme="dark"] .otp-input:focus {
+                border-color: #ffdd57;
+                box-shadow: 0 0 10px rgba(255,193,7,0.5);
+            }
+        }
+        /* @dark-mode:end */
     </style>
+    @include('partials.theme-styles', ['darkBundle' => 'verify'])
 </head>
 
 <body>

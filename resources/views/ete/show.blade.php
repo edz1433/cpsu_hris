@@ -43,6 +43,64 @@
         .score-box { padding:7px 2px; }
         .score-box small { font-size:.55rem; }
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .ete-manage {
+            --ete-soft: var(--dm-surface-2);
+        }
+        html[data-theme="dark"] .ete-manage .card {
+            box-shadow: 0 9px 30px rgba(0, 0, 0, 0.248);
+        }
+        html[data-theme="dark"] .report-person {
+            background: var(--dm-surface-2);
+            border: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] .candidate-row {
+            background: var(--dm-surface);
+            border: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] .candidate-row:hover {
+            border-color: #9bcbb0;
+            box-shadow: 0 9px 22px rgba(25,135,84,.09);
+        }
+        html[data-theme="dark"] .candidate-avatar {
+            background: linear-gradient(145deg,#23372b,#2a4335);
+            color: #9acbb0;
+        }
+        html[data-theme="dark"] .candidate-name small {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .status-pill.done {
+            background: #224b34;
+            color: #80e5b2;
+        }
+        html[data-theme="dark"] .status-pill.pending {
+            background: var(--dm-surface-2);
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .score-box {
+            background: var(--ete-soft);
+        }
+        html[data-theme="dark"] .score-box small {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .score-box strong {
+            color: var(--dm-text);
+        }
+        html[data-theme="dark"] .score-box.total {
+            background: #203a2c;
+        }
+        html[data-theme="dark"] .score-box.total strong {
+            color: var(--ete-green);
+        }
+        html[data-theme="dark"] .list-labels {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .empty-state {
+            color: var(--dm-text-muted);
+        }
+    }
+    /* @dark-mode:end */
 </style>
 
 <div class="container-fluid ete-manage">

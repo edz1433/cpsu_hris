@@ -145,7 +145,7 @@
             <b>{{ strtoupper($setting->sucpres_fname) }} {{ isset($setting->sucpres_mname) ? substr($setting->sucpres_mname, 0, 1) : '' }} {{ strtoupper($setting->sucpres_lname) }}, Ph.D</b>
             <br>
             SUC President II</p>
-        <p class="f2">Sir:</p>
+        <p class="f2">Ma'am:</p>
         <p class="f2">The following are applications for leave from the HRIS as of {{ $formattedDateRange }} for approval.</p>
 
         @php

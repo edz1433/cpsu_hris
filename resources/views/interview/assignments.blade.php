@@ -6,6 +6,20 @@
     .assignment-card { align-items:center; border:1px solid #e5e7eb; border-radius:16px; display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; padding:16px; }
     .assignment-card + .assignment-card { margin-top:12px; }
     .assignment-avatar { align-items:center; background:#e8f6ee; border-radius:14px; color:#198754; display:flex; font-weight:800; height:48px; justify-content:center; width:48px; }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .assignment-page .card {
+            box-shadow: 0 9px 30px rgba(0, 0, 0, 0.248);
+        }
+        html[data-theme="dark"] .assignment-card {
+            border: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] .assignment-avatar {
+            background: #203a2c;
+            color: #7ee7b6;
+        }
+    }
+    /* @dark-mode:end */
 </style>
 
 @php

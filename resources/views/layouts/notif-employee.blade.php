@@ -99,6 +99,19 @@
             font-size: 12px;
             padding: 0;
         }
+        /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+        @media screen {
+            html[data-theme="dark"] .notification-initials {
+                background: #1f3a2c;
+                color: #80e5af;
+                border: 1px solid #305941;
+            }
+            html[data-theme="dark"] .notification-mark-all {
+                background: transparent;
+                color: #80e5af;
+            }
+        }
+        /* @dark-mode:end */
     </style>
     <a class="nav-link" data-toggle="dropdown" href="#" aria-expanded="false">
         <i class="fas fa-bell text-success1"></i>

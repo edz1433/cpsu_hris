@@ -249,6 +249,92 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .employee-dashboard {
+            color: var(--dm-text);
+        }
+        html[data-theme="dark"] .employee-hero {
+            background: linear-gradient(135deg, var(--dm-surface-2) 0%, #284535 48%, #38391d 100%);
+            border: 1px solid rgba(255, 255, 255, 0.128);
+        }
+        html[data-theme="dark"] .employee-avatar {
+            border: 3px solid var(--dm-surface);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.272);
+        }
+        html[data-theme="dark"] .metric-card,
+        html[data-theme="dark"] .action-card {
+            background: var(--dm-surface);
+            border: 1px solid var(--dm-border);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.224);
+        }
+        html[data-theme="dark"] .employee-dashboard .card {
+            border: 1px solid var(--dm-border);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.224);
+        }
+        html[data-theme="dark"] .employee-dashboard .card-header {
+            border-bottom: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] .metric-card .icon-wrap {
+            background: #1f3a2c;
+            color: #80e5af;
+        }
+        html[data-theme="dark"] .quick-action {
+            color: var(--dm-text);
+            border: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] .quick-action:hover {
+            color: #80e5af;
+            border-color: rgba(255, 255, 255, 0.2);
+            background: var(--dm-surface-2);
+        }
+        html[data-theme="dark"] .quick-action i {
+            background: #4c471e;
+            color: #e7cf7e;
+        }
+        html[data-theme="dark"] .dtr-list li + li {
+            border-top: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] .punch-pill {
+            background: var(--dm-surface-2);
+            border: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] .punch-pill strong {
+            color: #80e5af;
+        }
+        html[data-theme="dark"] .punch-pill.out strong {
+            color: #e7bc7e;
+        }
+        html[data-theme="dark"] .punch-pill.ot strong {
+            color: #a28dd8;
+        }
+        html[data-theme="dark"] .session-cell {
+            background: var(--dm-surface-2);
+            border: 1px solid var(--dm-border);
+        }
+        html[data-theme="dark"] .session-cell span {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .session-cell strong {
+            color: var(--dm-text);
+        }
+        html[data-theme="dark"] .official-hours-note {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .date-filter {
+            background: var(--dm-surface);
+            border: 1px solid var(--dm-border);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.176);
+        }
+        html[data-theme="dark"] .date-filter .date-shell i {
+            color: #80e5af;
+        }
+        html[data-theme="dark"] .date-filter .date-input {
+            border-color: var(--dm-border);
+            background: var(--dm-surface-2);
+        }
+    }
+    /* @dark-mode:end */
 </style>
 <div class="container-fluid employee-dashboard dash">
     <div class="dash-hero">

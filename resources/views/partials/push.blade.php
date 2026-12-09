@@ -160,6 +160,124 @@
         }
         .hs-title { font-size: 19px; }
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .hs-nav-pill {
+            background: #146a3b;
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+        html[data-theme="dark"] .hs-nav:hover .hs-nav-pill {
+            background: #0f5a32;
+        }
+        html[data-theme="dark"] .hs-overlay {
+            background: rgba(11, 34, 23, .58);
+        }
+        html[data-theme="dark"] .hs-card {
+            background: var(--dm-surface);
+            box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.6);
+            color: var(--dm-text);
+        }
+        html[data-theme="dark"] .hs-close {
+            background: none;
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .hs-close:hover {
+            background: var(--dm-surface-2);
+            color: var(--dm-text);
+        }
+        html[data-theme="dark"] .hs-brand small {
+            color: var(--dm-text-2);
+        }
+        html[data-theme="dark"] .hs-step {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .hs-step + .hs-step::before {
+            background: var(--dm-surface-3);
+        }
+        html[data-theme="dark"] .hs-step-dot {
+            border: 2px solid var(--dm-border-strong);
+            background: var(--dm-surface);
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .hs-step.is-current {
+            color: #7ee7ae;
+        }
+        html[data-theme="dark"] .hs-step.is-current .hs-step-dot {
+            border-color: #146a3b;
+            background: #146a3b;
+            color: #fff;
+            box-shadow: 0 0 0 4px #e3f2e9;
+        }
+        html[data-theme="dark"] .hs-step.is-done {
+            color: #7ee7ae;
+        }
+        html[data-theme="dark"] .hs-step.is-done .hs-step-dot {
+            border-color: #23955a;
+            background: #274634;
+            color: #7ee7ae;
+        }
+        html[data-theme="dark"] .hs-step.is-done + .hs-step::before {
+            background: #23955a;
+        }
+        html[data-theme="dark"] .hs-icon {
+            color: #7ee7ae;
+            background: linear-gradient(135deg, #274634 0%, #22372b 100%);
+        }
+        html[data-theme="dark"] .hs-icon.is-warn {
+            color: #e08a85;
+            background: linear-gradient(135deg, #4c261e 0%, #38261d 100%);
+        }
+        html[data-theme="dark"] .hs-lead {
+            color: var(--dm-text-2);
+        }
+        html[data-theme="dark"] .hs-howto {
+            background: var(--dm-surface-2);
+        }
+        html[data-theme="dark"] .hs-howto li::before {
+            background: var(--dm-surface);
+            color: #7ee7ae;
+            border: 1px solid #2e5b42;
+        }
+        html[data-theme="dark"] .hs-chip {
+            background: var(--dm-surface);
+            border: 1px solid var(--dm-border-strong);
+        }
+        html[data-theme="dark"] .hs-btn {
+            background: #146a3b;
+            color: #fff;
+        }
+        html[data-theme="dark"] .hs-btn:hover {
+            background: #0f5a32;
+        }
+        html[data-theme="dark"] .hs-btn .hs-spin {
+            border: 2px solid rgba(255,255,255,.4);
+            border-top-color: var(--dm-surface);
+        }
+        html[data-theme="dark"] .hs-alt {
+            background: none;
+            color: var(--dm-text-2);
+        }
+        html[data-theme="dark"] .hs-alt:hover {
+            color: #7ee7ae;
+            background: var(--dm-surface-2);
+        }
+        html[data-theme="dark"] .hs-note {
+            color: #e08a85;
+        }
+        html[data-theme="dark"] .hs-foot {
+            border-top: 1px solid var(--dm-border);
+            color: var(--dm-text-2);
+        }
+        html[data-theme="dark"] .hs-foot b {
+            color: var(--dm-text);
+        }
+        html[data-theme="dark"] .hs-signout {
+            background: none;
+            color: #7ee7ae;
+        }
+    }
+    /* @dark-mode:end */
 </style>
 {{-- This partial sits in <head>, so the card is a template added to <body> when needed. --}}
 <template id="hrisSetupTpl">

@@ -70,4 +70,29 @@
         display: inline-block; 
         background-color: #FFFF;
     }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .bg-form {
+            background-color: var(--dm-surface-3);
+        }
+        html[data-theme="dark"] .form-control:disabled,
+        html[data-theme="dark"] .form-control[readonly] {
+            background-color: var(--dm-surface);
+        }
+        html[data-theme="dark"] .form-control-sm {
+            background-color: var(--dm-surface) !important;
+        }
+        html[data-theme="dark"] .select2-container--default.select2-container--disabled .select2-selection--single {
+            background-color: var(--dm-surface);
+        }
+        html[data-theme="dark"] .input-details {
+            border: none;
+            border-bottom: 1px solid #8f7f7f;
+            box-shadow: none;
+        }
+        html[data-theme="dark"] .c-label {
+            background-color: var(--dm-surface);
+        }
+    }
+    /* @dark-mode:end */
 </style>

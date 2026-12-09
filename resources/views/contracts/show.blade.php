@@ -21,6 +21,71 @@
     .contracts-modal .modal-header .close { color:#fff; opacity:1; }
     .emp-option-meta { color:#8a978f; display:block; font-size:.8rem; }
     .select2-results__option--highlighted .emp-option-meta { color:#e3f2e9; }
+    /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+    @media screen {
+        html[data-theme="dark"] .contracts-page .card {
+            border: 1px solid var(--cpsu-line, var(--dm-border));
+            box-shadow: none;
+        }
+        html[data-theme="dark"] .period-head {
+            border-bottom: 1px solid var(--cpsu-line, var(--dm-border));
+        }
+        html[data-theme="dark"] .period-head h1 {
+            color: var(--cpsu-ink-900, var(--dm-text));
+        }
+        html[data-theme="dark"] .period-meta {
+            color: var(--cpsu-ink-600, var(--dm-text-2));
+        }
+        html[data-theme="dark"] .period-meta span + span::before {
+            color: var(--cpsu-ink-400, var(--dm-text-muted));
+        }
+        html[data-theme="dark"] .contracts-page .btn-cpsu,
+        html[data-theme="dark"] .contracts-modal .btn-cpsu {
+            background: #187744;
+            border-color: #187744;
+            color: #fff;
+        }
+        html[data-theme="dark"] .contracts-page .btn-cpsu:hover,
+        html[data-theme="dark"] .contracts-modal .btn-cpsu:hover {
+            background: #146a3b;
+            border-color: #146a3b;
+            color: #fff;
+        }
+        html[data-theme="dark"] .contract-badge-open,
+        html[data-theme="dark"] .contract-badge-active {
+            background: #274634;
+            color: #7ee7ae;
+        }
+        html[data-theme="dark"] .contract-badge-signed {
+            background: #4c481e;
+            color: #e7ce7e;
+        }
+        html[data-theme="dark"] .contract-badge-closed {
+            background: var(--dm-surface-2);
+            color: var(--dm-text-2);
+        }
+        html[data-theme="dark"] .contract-badge-cancelled {
+            background: #38251d;
+            color: #e7877e;
+        }
+        html[data-theme="dark"] .contract-row-cancelled td {
+            color: var(--cpsu-ink-400, var(--dm-text-muted));
+        }
+        html[data-theme="dark"] .contracts-modal .modal-header {
+            background: #187744;
+            color: #fff;
+        }
+        html[data-theme="dark"] .contracts-modal .modal-header .close {
+            color: #fff;
+        }
+        html[data-theme="dark"] .emp-option-meta {
+            color: var(--dm-text-muted);
+        }
+        html[data-theme="dark"] .select2-results__option--highlighted .emp-option-meta {
+            color: #e3f2e9;
+        }
+    }
+    /* @dark-mode:end */
 </style>
 
 @php

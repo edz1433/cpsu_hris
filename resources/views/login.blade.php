@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('partials.theme-head')
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>CPSU | HRIS</title>
@@ -169,9 +170,64 @@
             .login-shell { margin-top: 40px; max-width: calc(100% - 56px); }
             .xmas-hat { width: 120px; top: -55px; left: -36px; }
         }
+        /* @dark-mode:generated - do not edit by hand, run `npm run dark-css` */
+        @media screen {
+            html[data-theme="dark"] {
+                --ink-900: var(--dm-text);
+                --ink-600: var(--dm-text-2);
+                --line: var(--dm-border);
+            }
+            html[data-theme="dark"] body {
+                color: var(--ink-900);
+            }
+            html[data-theme="dark"] .login-card {
+                background: rgba(24, 34, 29, 0.9);
+                border: 1px solid var(--dm-border);
+                box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6),
+                0 0 0 6px rgba(255, 255, 255, .06);
+            }
+            html[data-theme="dark"] .login-card::before {
+                background: linear-gradient(var(--dm-surface), var(--dm-surface)) 0 100% / 100% 8px no-repeat,
+                radial-gradient(circle at 8% 100%, var(--dm-surface) 14px, transparent 15px),
+                radial-gradient(circle at 22% 90%, var(--dm-surface) 18px, transparent 19px),
+                radial-gradient(circle at 40% 100%, var(--dm-surface) 15px, transparent 16px),
+                radial-gradient(circle at 58% 85%, var(--dm-surface) 20px, transparent 21px),
+                radial-gradient(circle at 76% 100%, var(--dm-surface) 15px, transparent 16px),
+                radial-gradient(circle at 92% 92%, var(--dm-surface) 17px, transparent 18px);
+            }
+            html[data-theme="dark"] .login-logo {
+                box-shadow: 0 0 0 6px rgba(242, 200, 17, .18), 0 0 28px rgba(242, 200, 17, .35);
+            }
+            html[data-theme="dark"] .login-title {
+                color: var(--ink-900);
+            }
+            html[data-theme="dark"] .login-title span {
+                color: var(--green-600);
+            }
+            html[data-theme="dark"] .login-sub {
+                color: var(--ink-600);
+            }
+            html[data-theme="dark"] .btn-google {
+                border: 1px solid var(--dm-border-strong);
+                background: var(--dm-surface);
+                color: var(--ink-900);
+            }
+            html[data-theme="dark"] .btn-google:hover {
+                background: var(--dm-surface);
+                color: var(--ink-900);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.512);
+            }
+            html[data-theme="dark"] .login-foot {
+                color: rgba(255, 255, 255, .85);
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+            }
+        }
+        /* @dark-mode:end */
     </style>
+    @include('partials.theme-styles', ['darkBundle' => null])
 </head>
 <body>
+    @include('partials.theme-toggle', ['variant' => 'floating'])
     @include('partials.christmas')
 
     <main class="login-shell">
