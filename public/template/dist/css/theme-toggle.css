@@ -254,7 +254,6 @@ html.theme-vt::view-transition-old(hris-theme-toggle) {
     transform-origin: right center;
     transition: opacity .3s ease, transform .3s ease, visibility 0s linear .3s;
     pointer-events: none;
-    cursor: pointer;
 }
 html[data-theme="dark"] .tt-bubble {
     box-shadow: 0 6px 16px rgba(0, 0, 0, .5);
@@ -279,7 +278,6 @@ html[data-theme="dark"] .tt-bubble {
     visibility: visible;
     transform: translate(0, 0) scale(1);
     transition: opacity .3s ease, transform .3s ease, visibility 0s;
-    pointer-events: auto;
     animation: tt-float 2s ease-in-out infinite;
 }
 @keyframes tt-float {

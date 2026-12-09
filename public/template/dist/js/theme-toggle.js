@@ -4,8 +4,9 @@
  * Bulb ON = light theme (the default), bulb OFF = dark theme.
  * The saved choice lives in localStorage('hris-theme'); partials/theme-head
  * applies it before the page paints. This file adds the interaction:
- *   - drag the cord down past the threshold, click/tap it, or press
- *     Enter/Space on it: one gesture switches the theme once
+ *   - drag the cord down past the threshold and let go to switch the theme
+ *     (clicks and taps do not switch); Enter/Space plays the pull for
+ *     keyboard users. One gesture switches the theme once, on release
  *   - the cord springs back and sways, then the idle swing continues
  *   - a "Pull me!" bubble appears now and then (less often after first use)
  * Also keeps Chart.js charts, other tabs and printing in step with the theme.
@@ -200,7 +201,6 @@
 
     var THRESHOLD = 18;   // px of pull that switches the theme
     var MAX_PULL = 34;    // px, with a rubbery feel past the threshold
-    var TAP_SLOP = 4;     // px: less movement than this is a tap
 
     function Toggle(el) {
         this.el = el;
@@ -352,11 +352,8 @@
             self.moveRaf = 0;
             self.el.classList.remove('is-armed');
             try { cord.releasePointerCapture(e.pointerId); } catch (err) {}
-            if (e.type === 'pointerup' && !d.switched && d.moved < TAP_SLOP) {
-                self.autoPull(); // a plain click or tap
-                return;
-            }
-            // the cord springs back; if it was pulled past the threshold, the theme switches now
+            // Only a real pull switches. A click or tap (or a short pull) just
+            // springs back with a small wiggle as a hint to pull it.
             self.release();
             if (d.switched && e.type !== 'pointercancel') { toggleTheme(); }
         }
@@ -364,19 +361,13 @@
         cord.addEventListener('pointercancel', end);
         cord.addEventListener('lostpointercapture', function (e) { if (self.drag) { end(e); } });
 
-        // Keyboard (Enter / Space) arrives as a click with detail 0;
-        // pointer clicks are already handled above.
+        // Mouse clicks and taps never switch (only a pull does). Keyboard users
+        // can't drag, so Enter / Space (a click with detail 0) plays the pull.
         cord.addEventListener('click', function (e) {
             e.preventDefault();
             if (e.detail === 0) { self.autoPull(); }
         });
 
-        if (this.bubbleEl) {
-            this.bubbleEl.addEventListener('click', function (e) {
-                e.preventDefault();
-                self.autoPull();
-            });
-        }
     };
 
     /* ------------------------------------------------------ "Pull me!" */
