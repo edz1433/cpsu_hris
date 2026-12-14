@@ -38,4 +38,12 @@ class Handler extends ExceptionHandler
             //
         });
     }
+
+    /**
+     * API v1 errors (401, 404, 422...) are always JSON, even without an Accept header.
+     */
+    protected function shouldReturnJson($request, Throwable $e)
+    {
+        return $request->is('api/v1', 'api/v1/*') || parent::shouldReturnJson($request, $e);
+    }
 }

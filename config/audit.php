@@ -102,6 +102,7 @@ return [
         'logout' => 'authentication',
         'post-login' => 'authentication',
         'verify' => 'authentication',
+        'v1' => 'api',
     ],
 
     // POST endpoints that only fetch or generate data should not report a write.

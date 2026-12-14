@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginAuthController;
 use App\Http\Middleware\NoCacheMiddleware;
+use App\Http\Middleware\RequireHttps;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -58,6 +59,12 @@ class RouteServiceProvider extends ServiceProvider
                 ->namespace($this->namespace)
                 ->group(base_path('routes/api.php'));
 
+            // Versioned API. New endpoints go here; routes/api.php holds the older ones.
+            Route::prefix('api/v1')
+                ->name('api.v1.')
+                ->middleware([RequireHttps::class, 'api'])
+                ->group(base_path('routes/api/v1.php'));
+
             Route::middleware('web')
                 ->namespace($this->namespace)
                 ->group(base_path('routes/web.php'));
@@ -85,6 +92,11 @@ class RouteServiceProvider extends ServiceProvider
         // Admin, directory and legacy routes stay on 'api'.
         RateLimiter::for('timeentry', function (Request $request) {
             return Limit::perMinute(360)->by('te:'.$request->ip());
+        });
+
+        // API v1 email check: one calling system signs in many people with a single token.
+        RateLimiter::for('signin-check', function (Request $request) {
+            return Limit::perMinute(600)->by('signin-check:'.($request->user()?->id ?: $request->ip()));
         });
 
         // Slow down password and code guessing per account (or per browser for codes).

@@ -43,6 +43,25 @@ class Employee extends Authenticatable
         return $this->hasMany(LeaveApplication::class, 'empid', 'emp_ID');
     }
 
+    public function campus()
+    {
+        return $this->belongsTo(Campus::class, 'camp_id');
+    }
+
+    public function office()
+    {
+        return $this->belongsTo(Office::class, 'emp_dept');
+    }
+
+    // First, middle, last name and suffix, skipping the empty parts.
+    public function fullName(): string
+    {
+        return collect([$this->fname, $this->mname, $this->lname, $this->suffix])
+            ->map(fn ($part) => trim((string) $part))
+            ->filter()
+            ->implode(' ');
+    }
+
     protected static function boot()
     {
         parent::boot();

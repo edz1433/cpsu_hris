@@ -42,6 +42,11 @@ class AuditDatabaseWrites
             return;
         }
 
+        // Sanctum stamps last_used_at on every API call; that is not a change worth recording.
+        if ($table === 'personal_access_tokens' && $operation === 'update') {
+            return;
+        }
+
         $writes = $request->attributes->get('audit_sql_writes', []);
         $key = $table.'|'.$operation;
         $writes[$key] = ($writes[$key] ?? 0) + 1;
