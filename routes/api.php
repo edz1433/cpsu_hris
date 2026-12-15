@@ -9,7 +9,6 @@ use App\Http\Controllers\Api\JobHiringController;
 use App\Http\Controllers\Api\ApplicationController;
 use App\Http\Controllers\Api\ClinicController;
 use App\Http\Controllers\Api\CoasController;
-use App\Http\Controllers\Api\FdtController;
 use App\Http\Controllers\Api\GadController;
 use App\Http\Controllers\Api\CptController;
 
@@ -25,8 +24,6 @@ Route::post('/application/store', [ApplicationController::class, 'applicationSto
 Route::get('/application/check/{jid}/{email}', [ApplicationController::class, 'applicationCheck'])->name('application.check');
 Route::get('/application/status/{appnumber}', [ApplicationController::class, 'applicationStatus'])->name('application.status');
 Route::get('/gad-gender-count', [GadController::class, 'genderCount'])->name('gender-count');
-
-Route::get('/fdt/sync', [FdtController::class, 'sync']);
 
 // DTR
 Route::prefix('app-dtr')->group(function () {

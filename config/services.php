@@ -40,6 +40,11 @@ return [
         'api_key' => env('FOXIT_API_KEY'),
     ],
 
-    'fdt_sync' => ['token' => env('FDT_SYNC_TOKEN')],
+    // CPSU ONE one-click sign-in (docs/CPSU-ONE-SSO-PREREQUISITE.md)
+    'cpsu_one' => [
+        'secret' => env('CPSU_ONE_SSO_SECRET'),
+        'frame_ancestors' => env('CPSU_ONE_FRAME_ANCESTORS'),
+    ],
+
 
 ];

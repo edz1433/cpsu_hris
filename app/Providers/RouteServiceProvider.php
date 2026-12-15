@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginAuthController;
 use App\Http\Middleware\NoCacheMiddleware;
 use App\Http\Middleware\RequireHttps;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -76,10 +77,27 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
+    /** Rate-limit key: the API token when there is one, else the user, else the IP. */
+    private function apiThrottleKey(Request $request): string
+    {
+        $user = $request->user();
+        $token = $user && method_exists($user, 'currentAccessToken') ? $user->currentAccessToken() : null;
+
+        if ($token instanceof PersonalAccessToken) {
+            return 'token:'.$token->getKey();
+        }
+
+        return (string) ($user?->id ?: $request->ip());
+    }
+
     protected function configureRateLimiting()
     {
+        // API v1: many systems share ONE token, so a token's bucket is large (600/min).
+        // Other callers (old routes in api.php, no token): 60/min per user, else per IP.
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            $key = $this->apiThrottleKey($request);
+
+            return Limit::perMinute(str_starts_with($key, 'token:') ? 600 : 60)->by($key);
         });
 
         // HR Kiosk DTR uploads (/api/dtrs): own bucket, so kiosks behind a campus IP don't use up Time Entry's 'api' limit.
@@ -96,7 +114,7 @@ class RouteServiceProvider extends ServiceProvider
 
         // API v1 email check: one calling system signs in many people with a single token.
         RateLimiter::for('signin-check', function (Request $request) {
-            return Limit::perMinute(600)->by('signin-check:'.($request->user()?->id ?: $request->ip()));
+            return Limit::perMinute(600)->by('signin-check:'.$this->apiThrottleKey($request));
         });
 
         // Slow down password and code guessing per account (or per browser for codes).

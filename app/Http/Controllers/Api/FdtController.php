@@ -11,16 +11,11 @@ class FdtController
 
     public function sync(Request $request)
     {
-        $token = (string) config('services.fdt_sync.token');
-
-        if ($token === '' || ! hash_equals($token, (string) $request->bearerToken())) {
-            return response()->json(['message' => 'Unauthorized'], 401);
-        }
-
-        $updatedSince = $request->query('updated_since');
-        $page = max((int) $request->query('page', 1), 1);
-        $perPage = min(max((int) $request->query('per_page', 25), 1), 100);
-        $after = max((int) $request->query('after', 0), 0);
+        // Auth: any API v1 Sanctum token (routes/api/v1.php).
+        $updatedSince = $request->input('updated_since');
+        $page = max((int) $request->input('page', 1), 1);
+        $perPage = min(max((int) $request->input('per_page', 25), 1), 100);
+        $after = max((int) $request->input('after', 0), 0);
 
         $officeColumns = $this->columnsFor('dbcpsupms', 'offices');
         $employeeColumns = $this->columnsFor('dbcpsuhris', 'employees');

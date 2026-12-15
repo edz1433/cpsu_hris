@@ -51,13 +51,14 @@ class EmployeeApiTest extends TestCase
         ]);
     }
 
-    public function test_it_requires_a_token_with_the_employees_ability(): void
+    public function test_it_requires_a_token(): void
     {
         $this->post('/api/v1/employees/list')->assertStatus(401);
+        $this->post('/api/v1/employees/5')->assertStatus(401);
 
-        Sanctum::actingAs(new User, ['offices:read']);
-        $this->post('/api/v1/employees/list')->assertStatus(403);
-        $this->post('/api/v1/employees/5')->assertStatus(403);
+        // One token opens every v1 route: no per-route abilities.
+        Sanctum::actingAs(new User);
+        $this->post('/api/v1/employees/list')->assertOk();
     }
 
     public function test_it_lists_employees_with_only_the_agreed_fields(): void

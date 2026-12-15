@@ -51,11 +51,12 @@ class OfficeApiTest extends TestCase
         $this->post('/api/v1/offices/list')->assertStatus(401)->assertJson(['message' => 'Unauthenticated.']);
     }
 
-    public function test_it_requires_the_offices_read_ability(): void
+    public function test_any_v1_token_can_call_it(): void
     {
-        Sanctum::actingAs(new User, ['something:else']);
+        // One token opens every v1 route: no per-route abilities.
+        Sanctum::actingAs(new User);
 
-        $this->post('/api/v1/offices/list')->assertStatus(403);
+        $this->post('/api/v1/offices/list')->assertOk();
     }
 
     public function test_it_lists_offices_with_head_and_designation(): void

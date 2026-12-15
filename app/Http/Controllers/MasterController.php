@@ -553,6 +553,7 @@ class MasterController extends Controller
             'records_office_email' => ['nullable', 'email', 'max:255'],
             'job_portal_email' => ['nullable', 'email', 'max:255'],
             'sync_backups' => ['required', 'boolean'],
+            'seasonal_login' => ['sometimes', 'boolean'],
         ], [], [
             'suc_pres' => 'SUC President',
             'vpaa' => 'Vice President of Academic Affairs',
@@ -562,6 +563,7 @@ class MasterController extends Controller
             'hr_kiosk' => 'HR Kiosk Access',
             'dtr_acct' => 'DTR Full Access',
             'sync_backups' => 'HR Kiosk Backtrack Sync',
+            'seasonal_login' => 'Seasonal Login Theme',
         ]);
 
         $settings = Setting::firstOrCreate([], ['maintenance' => false]);
@@ -579,7 +581,10 @@ class MasterController extends Controller
                 'records_office_email' => $validated['records_office_email'] ?? null,
                 'job_portal_email' => $validated['job_portal_email'] ?? null,
                 'sync_backups' => $validated['sync_backups'],
-            ])->save();
+            ] + (array_key_exists('seasonal_login', $validated)
+                // The settings form always sends it; anything that does not keeps the current value.
+                ? ['seasonal_login' => $validated['seasonal_login']]
+                : []))->save();
 
             // The SUC President stored on each existing leave application stays
             // assigned until that application is changed individually.

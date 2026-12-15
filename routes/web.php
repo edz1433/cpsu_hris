@@ -519,3 +519,6 @@ Route::post('/cto/{leaveApplication}/decide', [\App\Http\Controllers\CtoApplicat
         Route::get('/contract/{contract}/download', [EmployeeContractController::class, 'download'])->name('contract.download')->whereNumber('contract');
     });
 });
+
+// CPSU ONE one-click sign-in (docs/CPSU-ONE-SSO-PREREQUISITE.md)
+require __DIR__.'/cpsu-one.php';

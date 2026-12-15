@@ -99,6 +99,19 @@
                             </label>
                         </div>
 
+                        <div class="set-row">
+                            <div class="set-row-text">
+                                <label class="dtr-label mb-1" for="seasonal_login">Seasonal login theme</label>
+                                <p class="set-help">Holiday decorations on the employee login (Christmas, New Year, Hearts Month, Independence Day, Halloween). Off shows the standard login.</p>
+                            </div>
+                            <input type="hidden" name="seasonal_login" value="0">
+                            <label class="set-switch">
+                                <input type="checkbox" id="seasonal_login" name="seasonal_login" value="1" {{ old('seasonal_login', $settings->seasonal_login ?? true) ? 'checked' : '' }}>
+                                <span class="set-switch-track" aria-hidden="true"></span>
+                                <span class="set-switch-text" data-on="On" data-off="Off"></span>
+                            </label>
+                        </div>
+
                         <div class="dtr-field mt-3">
                             <label class="dtr-label" for="hr_kiosk">HR kiosk access <span class="font-weight-normal set-count" data-count-for="hr_kiosk"></span></label>
                             <select id="hr_kiosk" name="hr_kiosk[]" class="form-control select2" style="width: 100%;" multiple>

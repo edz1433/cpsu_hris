@@ -42,6 +42,9 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\CaptureAuditSnapshot::class,
             \App\Http\Middleware\NoCacheMiddleware::class,
+            // CPSU ONE one-click sign-in (docs/CPSU-ONE-SSO-PREREQUISITE.md)
+            \App\Http\Middleware\ForwardCpsuOneLogin::class,
+            \App\Http\Middleware\AllowCpsuOneFrame::class,
         ],
 
         'api' => [
