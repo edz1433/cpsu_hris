@@ -196,7 +196,6 @@ return [
     |
     */
 
-    // "none" (with SESSION_SECURE_COOKIE=true) keeps the login inside CPSU ONE's frame.
-    'same_site' => env('SESSION_SAME_SITE', 'lax'),
+    'same_site' => 'lax',
 
 ];

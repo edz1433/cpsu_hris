@@ -102,7 +102,6 @@ return [
         'logout' => 'authentication',
         'post-login' => 'authentication',
         'verify' => 'authentication',
-        'sso' => 'authentication',
         'v1' => 'api',
     ],
 

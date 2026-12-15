@@ -40,9 +40,8 @@ return [
         'api_key' => env('FOXIT_API_KEY'),
     ],
 
-    // CPSU ONE one-click sign-in (docs/CPSU-ONE-SSO-PREREQUISITE.md)
+    // CPSU ONE in-app tab (docs/CPSU-ONE-SSO-PREREQUISITE.md, Part A)
     'cpsu_one' => [
-        'secret' => env('CPSU_ONE_SSO_SECRET'),
         'frame_ancestors' => env('CPSU_ONE_FRAME_ANCESTORS'),
     ],
 
