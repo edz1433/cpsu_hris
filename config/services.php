@@ -40,9 +40,13 @@ return [
         'api_key' => env('FOXIT_API_KEY'),
     ],
 
-    // CPSU ONE in-app tab (docs/CPSU-ONE-SSO-PREREQUISITE.md, Part A)
+    // CPSU ONE (docs/CPSU-ONE-SSO-PREREQUISITE.md): in-app tab (Part A) and one-click sign-in (Part B)
     'cpsu_one' => [
         'frame_ancestors' => env('CPSU_ONE_FRAME_ANCESTORS'),
+        // An empty CPSU_ONE_URL= in .env still means CPSU ONE's own address.
+        'url' => env('CPSU_ONE_URL') ?: 'https://one.cpsu.edu.ph',
+        'code' => env('CPSU_ONE_SYSTEM_CODE'),
+        'public_key' => env('CPSU_ONE_PUBLIC_KEY'), // optional override; normally left empty
     ],
 
 

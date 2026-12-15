@@ -42,7 +42,9 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\CaptureAuditSnapshot::class,
             \App\Http\Middleware\NoCacheMiddleware::class,
-            // CPSU ONE in-app tab: only CPSU ONE may frame HRIS (docs/CPSU-ONE-SSO-PREREQUISITE.md, Part A)
+            // CPSU ONE (docs/CPSU-ONE-SSO-PREREQUISITE.md): one-click sign-in links (Part B),
+            // and only CPSU ONE may frame HRIS (Part A)
+            \App\Http\Middleware\ForwardCpsuOneLogin::class,
             \App\Http\Middleware\AllowCpsuOneFrame::class,
         ],
 
