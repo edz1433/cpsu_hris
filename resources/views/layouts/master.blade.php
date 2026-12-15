@@ -318,7 +318,8 @@
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 cache: 'no-store'
             }).then(function (response) {
-                if (response.status === 503) {
+                // 503: maintenance mode is on. 401: the employee's account was deactivated (LogoutDeactivatedEmployees).
+                if (response.status === 503 || response.status === 401) {
                     window.location.replace(maintenancePageUrl);
                 }
             }).catch(function () {
