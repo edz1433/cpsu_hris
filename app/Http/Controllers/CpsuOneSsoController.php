@@ -45,22 +45,41 @@ class CpsuOneSsoController extends BaseController
         $code = Str::upper((string) config('services.cpsu_one.code'));
         $signature = (string) base64_decode(strtr($data['cpsu_sig'], '-_', '+/'));
 
+        $drift = now()->timestamp - (int) $data['timestamp']; // seconds the link is old (negative: from the future)
+
+        // Same checks, same order as the kit; the first one that fails names the reason.
         // Cheap checks first, so junk links never trigger a key fetch.
-        $valid = $code !== ''
-            && hash_equals($code, Str::upper($data['aud']))                     // made for HRIS, not another system
-            && abs(now()->timestamp - (int) $data['timestamp']) <= 60           // expires after 60 s
-            && ($publicKey = $this->publicKey()) !== null
-            && openssl_verify("{$email}|{$data['timestamp']}|{$code}", $signature, $publicKey, OPENSSL_ALGO_SHA256) === 1 // signed by CPSU ONE
-            && Cache::add('cpsu-one-sso:'.hash('sha256', $data['cpsu_sig']), true, now()->addMinutes(2)); // usable once
+        $reason = match (true) {
+            $code === '' => 'no_system_code',                                        // CPSU_ONE_SYSTEM_CODE not set
+            ! hash_equals($code, Str::upper($data['aud'])) => 'other_system',        // made for another system
+            abs($drift) > 60 => 'expired',                                            // expires after 60 s
+            ($publicKey = $this->publicKey()) === null => 'no_public_key',           // CPSU ONE key unavailable
+            openssl_verify("{$email}|{$data['timestamp']}|{$code}", $signature, $publicKey, OPENSSL_ALGO_SHA256) !== 1 => 'bad_signature',
+            ! Cache::add('cpsu-one-sso:'.hash('sha256', $data['cpsu_sig']), true, now()->addMinutes(2)) => 'already_used', // usable once
+            default => null,
+        };
 
         // Existing, active employees only; an email on two records is ambiguous, so refuse it.
-        $matches = $valid
-            ? Employee::whereRaw('LOWER(TRIM(org_email)) = ?', [$email])->limit(2)->get()
-            : collect();
-        $employee = $matches->count() === 1 && (int) $matches->first()->stat_1 === 1 ? $matches->first() : null;
+        $employee = null;
+        if ($reason === null) {
+            $matches = Employee::whereRaw('LOWER(TRIM(org_email)) = ?', [$email])->limit(2)->get();
+            $reason = match (true) {
+                $matches->isEmpty() => 'no_employee',
+                $matches->count() > 1 => 'duplicate_email',
+                (int) $matches->first()->stat_1 !== 1 => 'not_active',
+                default => null,
+            };
+            $employee = $reason === null ? $matches->first() : null;
+        }
 
         if (! $employee) {
-            Log::warning('cpsu-one-sso.rejected', ['ip' => $request->ip()]); // never log the link
+            // Never log the link, the signature or the email: the reason and clock drift are enough to diagnose.
+            Log::warning('cpsu-one-sso.rejected', [
+                'reason' => $reason,
+                'aud' => Str::upper(Str::limit($data['aud'], 20, '')),
+                'drift_seconds' => $drift,
+                'ip' => $request->ip(),
+            ]);
 
             return redirect()->route('getLogin')->with('error',
                 'This sign-in link has expired or your account is not registered here. Open HRIS again from CPSU ONE.');

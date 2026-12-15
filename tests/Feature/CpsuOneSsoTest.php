@@ -177,6 +177,30 @@ PEM;
         }
     }
 
+    public function test_a_refusal_logs_its_reason_but_never_the_link_or_email()
+    {
+        $this->employee('suspended@cpsu.edu.ph', ['stat_1' => 2]);
+        $logged = [];
+        \Illuminate\Support\Facades\Log::listen(function ($message) use (&$logged) {
+            if ($message->message === 'cpsu-one-sso.rejected') {
+                $logged[] = $message->context;
+            }
+        });
+
+        foreach ([
+            'other_system' => $this->link('juan@cpsu.edu.ph', aud: 'CISS'),
+            'expired' => $this->link('juan@cpsu.edu.ph', now()->timestamp - 300),
+            'no_employee' => $this->link('nobody@cpsu.edu.ph'),
+            'not_active' => $this->link('suspended@cpsu.edu.ph'),
+        ] as $reason => $link) {
+            $this->get(route('cpsu-one-sso', $link))->assertRedirect(route('getLogin'));
+            $last = end($logged);
+            $this->assertSame($reason, $last['reason']);
+            $this->assertStringNotContainsString('@', json_encode($last));
+            $this->assertStringNotContainsString($link['cpsu_sig'], json_encode($last));
+        }
+    }
+
     public function test_without_a_system_code_nobody_is_signed_in()
     {
         $this->employee('juan@cpsu.edu.ph');
