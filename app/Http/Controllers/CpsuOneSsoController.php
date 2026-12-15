@@ -105,8 +105,8 @@ class CpsuOneSsoController extends BaseController
      */
     private function publicKey(): ?\OpenSSLAsymmetricKey
     {
-        if ($override = config('services.cpsu_one.public_key')) {
-            return openssl_pkey_get_public((string) base64_decode((string) $override)) ?: null;
+        if ($override = trim((string) config('services.cpsu_one.public_key'), " \t\r\n\"'")) {
+            return $this->parseOverrideKey($override);
         }
 
         $cached = Cache::get(self::KEY_CACHE);
@@ -131,6 +131,31 @@ class CpsuOneSsoController extends BaseController
 
             return openssl_pkey_get_public($cached['pem']) ?: null;
         }
+
+        return null;
+    }
+
+    /**
+     * CPSU_ONE_PUBLIC_KEY as CPSU ONE's admin page gives it (base64 of the PEM), or as people tend to paste it:
+     * the PEM itself ("\n" may be written literally), or only its base64 body (MIIB…). It is a public key, so
+     * accepting these is safe; anything that is not a valid key is still refused.
+     */
+    private function parseOverrideKey(string $value): ?\OpenSSLAsymmetricKey
+    {
+        $value = str_replace('\n', "\n", $value);
+        $body = preg_replace('/\s+/', '', $value);
+
+        foreach ([
+            (string) base64_decode($body, true),                                                       // base64 of the PEM
+            $value,                                                                                     // the PEM itself
+            "-----BEGIN PUBLIC KEY-----\n".chunk_split($body, 64, "\n")."-----END PUBLIC KEY-----\n", // the PEM's body only
+        ] as $pem) {
+            if ($pem !== '' && ($key = openssl_pkey_get_public($pem))) {
+                return $key;
+            }
+        }
+
+        Log::warning('cpsu-one-sso.bad-public-key', ['length' => strlen($value)]); // never log the value
 
         return null;
     }

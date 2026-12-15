@@ -201,6 +201,30 @@ PEM;
         }
     }
 
+    public function test_the_public_key_setting_accepts_the_formats_people_paste()
+    {
+        $this->employee('juan@cpsu.edu.ph');
+        $body = preg_replace('/-----[A-Z ]+-----|\s+/', '', self::PUBLIC_KEY);
+
+        foreach ([
+            'base64 of the PEM' => base64_encode(self::PUBLIC_KEY),
+            'the PEM itself' => self::PUBLIC_KEY,
+            'the PEM on one line with \n' => str_replace("\n", '\n', self::PUBLIC_KEY),
+            'only the PEM body' => $body,
+            'quoted' => '"'.base64_encode(self::PUBLIC_KEY).'"',
+        ] as $format => $value) {
+            config(['services.cpsu_one.public_key' => $value]);
+            $this->get(route('cpsu-one-sso', $this->link('juan@cpsu.edu.ph')))->assertRedirect(route('dashboard'));
+            $this->assertTrue(auth()->guard('employee')->check(), "Key given as {$format} was not accepted");
+            auth()->guard('employee')->logout();
+            $this->travel(1)->seconds(); // a fresh link each round
+        }
+
+        config(['services.cpsu_one.public_key' => substr($body, 0, 100)]); // cut off: not a key
+        $this->get(route('cpsu-one-sso', $this->link('juan@cpsu.edu.ph')))->assertRedirect(route('getLogin'));
+        $this->assertGuest('employee');
+    }
+
     public function test_without_a_system_code_nobody_is_signed_in()
     {
         $this->employee('juan@cpsu.edu.ph');
