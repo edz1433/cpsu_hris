@@ -18,7 +18,10 @@ class Announcement extends Model
 {
     protected $table = 'announcements';
 
-    public $timestamps = false;
+    // Only created_at is kept (added 2026-12-18; older rows have none).
+    public $timestamps = true;
+
+    const UPDATED_AT = null;
 
     protected $fillable = ['status', 'camp_id', 'title', 'details', 'start', 'end', 'show_time', 'show_date'];
 
@@ -29,6 +32,7 @@ class Announcement extends Model
         'end' => 'datetime',
         'show_time' => 'boolean',
         'show_date' => 'boolean',
+        'created_at' => 'datetime',
     ];
 
     protected $attributes = [

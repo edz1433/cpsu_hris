@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 class EmployeeController
 {
     // Only what the response needs; the table also holds passwords, IDs and face data.
-    private const COLUMNS = ['id', 'fname', 'mname', 'lname', 'suffix', 'camp_id', 'emp_dept', 'stat_1', 'org_email', 'sex'];
+    private const COLUMNS = ['id', 'fname', 'mname', 'lname', 'suffix', 'camp_id', 'emp_dept', 'stat_1', 'org_email', 'sex', 'profile'];
 
     // POST /api/v1/employees/list  {"page": 1, "per_page": 25}
     public function index(Request $request)

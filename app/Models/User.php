@@ -103,10 +103,10 @@ class User extends Authenticatable
 
         $flags = array_map('trim', explode(',', (string) $this->access));
 
-        // Saved before Contracts was a permission: keep the role rule it had then
-        // until the account is saved again in User Management.
+        // Saved before Contracts / Announcements were permissions: HR Administrators
+        // keep them until the account is saved again in User Management.
         if (!array_key_exists($index, $flags)) {
-            return $page === 'contracts' && $this->role === 'HR Administrator';
+            return in_array($page, ['contracts', 'announcements'], true) && $this->role === 'HR Administrator';
         }
 
         return $flags[$index] === '1';

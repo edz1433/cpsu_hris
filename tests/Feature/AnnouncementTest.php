@@ -26,6 +26,7 @@ class AnnouncementTest extends TestCase
 
         (require database_path('migrations/2026_10_08_000001_create_audit_logs_table.php'))->up();
         (require database_path('migrations/2026_12_02_000001_create_announcements_table.php'))->up();
+        (require database_path('migrations/2026_12_18_000001_add_created_at_to_announcements_table.php'))->up();
         Schema::create('settings', function (Blueprint $table) {
             $table->id();
             $table->boolean('maintenance')->default(false);
@@ -97,6 +98,14 @@ class AnnouncementTest extends TestCase
         $this->assertFalse($this->user('HR Administrator', false)->canAccessPage('announcements'));
         // Ticked by mistake for a role that may not have it: still refused.
         $this->assertFalse($this->user('Payroll Administrator', true)->canAccessPage('announcements'));
+    }
+
+    public function test_hr_administrators_saved_before_announcements_existed_can_open_it(): void
+    {
+        $legacy = fn (string $role) => User::create(['username' => 'legacy' . $role, 'role' => $role, 'access' => '1,1,1,1,1,1,1,1,0']);
+
+        $this->assertTrue($legacy('HR Administrator')->canAccessPage('announcements'));
+        $this->assertFalse($legacy('Payroll Administrator')->canAccessPage('announcements'));
     }
 
     public function test_accounts_without_access_are_turned_away(): void

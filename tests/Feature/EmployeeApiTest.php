@@ -25,7 +25,7 @@ class EmployeeApiTest extends TestCase
 
         Schema::connection('mysql')->create('employees', function (Blueprint $table) {
             $table->id();
-            foreach (['fname', 'mname', 'lname', 'suffix', 'emp_dept', 'org_email', 'sex', 'password', 'tin'] as $column) {
+            foreach (['fname', 'mname', 'lname', 'suffix', 'emp_dept', 'org_email', 'sex', 'password', 'tin', 'profile'] as $column) {
                 $table->string($column)->nullable();
             }
             $table->integer('camp_id')->nullable();
@@ -67,9 +67,9 @@ class EmployeeApiTest extends TestCase
 
         $this->post('/api/v1/employees/list')->assertOk()->assertJsonPath('meta.total', 2)->assertJsonPath('data', [
             ['id' => 5, 'fullname' => 'ANA LIM CRUZ', 'campus' => 'CPSU Main', 'office' => 'Registrar',
-                'account_status' => 'Active', 'org_email' => 'ana@cpsu.edu.ph', 'gender' => 'Female'],
+                'account_status' => 'Active', 'org_email' => 'ana@cpsu.edu.ph', 'gender' => 'Female', 'image' => null],
             ['id' => 6, 'fullname' => 'BEN REYES Jr.', 'campus' => null, 'office' => null,
-                'account_status' => 'Suspended', 'org_email' => null, 'gender' => null],
+                'account_status' => 'Suspended', 'org_email' => null, 'gender' => null, 'image' => null],
         ]);
         $this->post('/api/v1/employees/list', ['per_page' => 1, 'page' => 2])->assertOk()->assertJsonPath('data.0.id', 6);
         $this->post('/api/v1/employees/list', ['per_page' => 500])->assertStatus(422);
@@ -102,5 +102,27 @@ class EmployeeApiTest extends TestCase
 
         $this->post('/api/v1/employees/5')->assertOk()->assertJsonPath('data.fullname', 'ANA LIM CRUZ');
         $this->post('/api/v1/employees/999')->assertStatus(404);
+    }
+
+    public function test_it_sends_the_profile_photo_as_base64(): void
+    {
+        Sanctum::actingAs(new User);
+        $dir = public_path('Profile/Employee');
+        is_dir($dir) || mkdir($dir, 0777, true);
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        file_put_contents($dir . '/api-test-photo.png', $png);
+
+        try {
+            DB::table('employees')->where('id', 5)->update(['profile' => 'api-test-photo.png']);
+            $this->post('/api/v1/employees/5')->assertJsonPath('data.image', 'data:image/png;base64,' . base64_encode($png));
+
+            // Defaults, missing files and paths outside the folder give null.
+            foreach (['default-female.png', 'missing.png', '../../.env'] as $profile) {
+                DB::table('employees')->where('id', 5)->update(['profile' => $profile]);
+                $this->post('/api/v1/employees/5')->assertJsonPath('data.image', null);
+            }
+        } finally {
+            @unlink($dir . '/api-test-photo.png');
+        }
     }
 }

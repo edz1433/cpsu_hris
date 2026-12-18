@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\FdtController;
+use App\Http\Controllers\Api\V1\AnnouncementController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\OfficeController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/employees/check-email', [EmployeeController::class, 'checkEmail'])->name('employees.check-email')
         ->withoutMiddleware('throttle:api')->middleware('throttle:signin-check');
     Route::post('/employees/{id}', [EmployeeController::class, 'show'])->whereNumber('id')->name('employees.show');
+
+    // Active announcements (visible and running now). Body: campus_id (optional).
+    Route::post('/announcements/list', [AnnouncementController::class, 'index'])->name('announcements.index');
 
     // FDT sync: offices, campuses and employees changed since "updated_since".
     // Body: updated_since, page, per_page (max 100), after. Send If-None-Match for a 304.
