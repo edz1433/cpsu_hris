@@ -25,7 +25,6 @@ class AnnouncementApiTest extends TestCase
         config()->set('database.default', 'mysql');
 
         (require database_path('migrations/2026_12_02_000001_create_announcements_table.php'))->up();
-        (require database_path('migrations/2026_12_18_000001_add_created_at_to_announcements_table.php'))->up();
         Schema::connection('payroll')->create('campuses', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -34,7 +33,7 @@ class AnnouncementApiTest extends TestCase
         DB::connection('payroll')->table('campuses')->insert(['id' => 2, 'name' => 'CPSU Kabankalan']);
     }
 
-    public function test_it_lists_only_active_announcements_with_created_at(): void
+    public function test_it_lists_only_active_announcements(): void
     {
         $this->post('/api/v1/announcements/list')->assertStatus(401);
         Sanctum::actingAs(new User);
@@ -54,7 +53,9 @@ class AnnouncementApiTest extends TestCase
             ->assertJsonPath('data.1.id', $all->id)
             ->assertJsonPath('data.1.campus', null)
             ->assertJsonPath('data.1.details', 'for May')
-            ->assertJsonPath('data.1.created_at', now()->toIso8601String());
+            ->assertJsonPath('data.1.start', '2026-12-18T08:00:00+08:00')
+            ->assertJsonPath('data.1.end', '2026-12-20T17:00:00+08:00')
+            ->assertJsonMissingPath('data.1.created_at');
 
         // A campus gets its own plus the all-campus ones.
         $this->post('/api/v1/announcements/list', ['campus_id' => 5])->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $all->id);

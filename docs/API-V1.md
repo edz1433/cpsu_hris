@@ -132,8 +132,7 @@ Matching ignores letter case and surrounding spaces.
   "campus": null,
   "start": "2026-12-18T08:00:00+08:00",
   "end": "2026-12-20T17:00:00+08:00",
-  "when": "Dec 18 – Dec 20, 2026",
-  "created_at": "2026-12-18T10:00:00+08:00"
+  "when": "Dec 18 – Dec 20, 2026"
 }
 ```
 
@@ -146,7 +145,6 @@ Matching ignores letter case and surrounding spaces.
 | `campus` | string \| null | Campus name; `null` = every campus |
 | `start`, `end` | string | When it runs (ISO 8601) |
 | `when` | string | Date/time already formatted the way HR chose to show it; may be `""` |
-| `created_at` | string \| null | When it was added; `null` for announcements added before this field existed |
 
 ### POST /announcements/list
 

@@ -39,7 +39,6 @@ class AnnouncementController
             'start' => $a->start?->toIso8601String(),
             'end' => $a->end?->toIso8601String(),
             'when' => $a->displayWhen(),
-            'created_at' => $a->created_at?->toIso8601String(),
         ])->values()]);
     }
 }

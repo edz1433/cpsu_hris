@@ -26,7 +26,6 @@ class AnnouncementTest extends TestCase
 
         (require database_path('migrations/2026_10_08_000001_create_audit_logs_table.php'))->up();
         (require database_path('migrations/2026_12_02_000001_create_announcements_table.php'))->up();
-        (require database_path('migrations/2026_12_18_000001_add_created_at_to_announcements_table.php'))->up();
         Schema::create('settings', function (Blueprint $table) {
             $table->id();
             $table->boolean('maintenance')->default(false);
